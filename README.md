@@ -6,9 +6,9 @@
 
 | Nama Anggota | Peran |
 | :--- | :--- |
-| Muhammad Arief Irawan | UI Frontend, IPFS & Dokumentasi |
-| Haikal Alie Rhanditya | Smart Contract & Blockchain |
-| Hanafi Purnama Yudi | Koordinator, AI & Data |
+| Muhammad Arief Irawan | Koordinator & Frontend |
+| Hanafi Purnama Yudi | AI & Pengolahan Data |
+| Haikal Alie Rhanditya | Blockchain & Backend |
 
 ---
 
