@@ -1,7 +1,7 @@
 # Laporan Analisis Keamanan & Audit Smart Contract: ArsipFotoVersi
 
 **Proyek:** SunnyRest (P5 Arsip Foto dan Restorasi Terpadu)  
-**Pengembang:** Haikal Alie Rhanditya (246651007)  
+**Pengembang:** Haikal Alie Rhanditya  
 **Kontrak:** `ArsipFotoVersi.sol`  
 **Standar:** ERC-721 (OpenZeppelin Contracts v5.0.2) + AccessControl + ReentrancyGuard  
 **Compiler:** Solidity 0.8.24 (Cancun EVM, Optimizer enabled: 200 runs)  

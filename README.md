@@ -4,11 +4,11 @@
 **TIM 5A — Kelompok 01 / 03** | D4 Teknik Informatika Multimedia, Politeknik Negeri Samarinda  
 **Dosen Pembimbing:** M. Farman Andrijasa, S.Kom., M.Kom.
 
-| NIM | Nama Anggota |
+| Nama Anggota | Peran |
 | :--- | :--- |
-| `246651002` | Muhammad Arief Irawan |
-| `246651007` | Haikal Alie Rhanditya |
-| `246651029` | Hanafi Purnama Yudi |
+| Muhammad Arief Irawan | UI Frontend, IPFS & Dokumentasi |
+| Haikal Alie Rhanditya | Smart Contract & Blockchain |
+| Hanafi Purnama Yudi | Koordinator, AI & Data |
 
 ---
 

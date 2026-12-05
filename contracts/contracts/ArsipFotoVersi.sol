@@ -7,7 +7,7 @@ import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 
 /**
  * @title ArsipFotoVersi
- * @author Haikal Alie Rhanditya (246651007)
+ * @author Haikal Alie Rhanditya
  * @notice Kontrak ERC-721 untuk mencatat silsilah versi arsip foto, hasil restorasi AI, dan pembayaran biaya restorasi on-chain.
  * @dev Mengimplementasikan relasi parent-child, pencegahan duplikasi hash, kontrol akses kurator, dan ReentrancyGuard.
  */
