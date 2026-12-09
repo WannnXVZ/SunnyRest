@@ -16,25 +16,31 @@ Direktori ini digunakan untuk menyimpan file bobot model machine learning (`.pth
 
 ---
 
-## 2. Cara Mendapatkan Model (Untuk Rekan Tim)
+## 2. Cara Mendapatkan Model
 
-### Opsi A: Unduh Arsip Google Drive (Semua Model Sekaligus)
-1. Unduh file zip model dari tautan Google Drive tim:  
-    **`https://drive.google.com/file/d/1g6lLdrY7gHJ3AXWdpmSJMio5ipnNUau1/view?usp=drive_link`**
-2. Ekstrak seluruh isi file `.pth` langsung ke dalam folder ini (`backend/models/`).
-3. Pastikan struktur file terlihat seperti berikut:
-   ```text
-   backend/models/
-   ├── .gitkeep
-   ├── README.md
-   ├── best_model_3class.pth
-   ├── finetuned_model_3class.pth
-   └── RealESRGAN_x4plus.pth
-   ```
-
-### Opsi B: Unduh Model Super-Resolution Resmi (Real-ESRGAN)
-File `RealESRGAN_x4plus.pth` juga dapat diunduh langsung dari rilis resmi:
+### Opsi A: Unduh Model Super-Resolution Resmi (Real-ESRGAN)
+File `RealESRGAN_x4plus.pth` dapat diunduh otomatis melalui skrip setup:
+```powershell
+python backend/setup_models.py
+```
+Atau unduh langsung dari rilis publik resmi:
 - URL: `https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.0/RealESRGAN_x4plus.pth`
+
+### Opsi B: Latih Ulang Model Klasifikasi (`EfficientNet-B0`)
+Untuk menghasilkan `finetuned_model_3class.pth` dan `best_model_3class.pth` secara lokal dari dataset berlisensi:
+```powershell
+cd backend
+python ml/train_cnn.py
+```
+Pastikan struktur file bobot di `backend/models/` terlihat seperti berikut:
+```text
+backend/models/
+├── .gitkeep
+├── README.md
+├── best_model_3class.pth
+├── finetuned_model_3class.pth
+└── RealESRGAN_x4plus.pth
+```
 
 ---
 

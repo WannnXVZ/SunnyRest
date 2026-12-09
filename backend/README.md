@@ -51,13 +51,12 @@ pip install -r backend/requirements.txt
 
 File model `.pth` tidak disertakan langsung di Git repository (diabaikan oleh `.gitignore`).
 Untuk menyiapkan model:
-1. Unduh arsip model `sunnyrest_models.zip` dari Google Drive tim, lalu letakkan di folder root atau `Downloads/`.
-2. Jalankan skrip persiapan otomatis:
+1. Jalankan skrip persiapan otomatis untuk memeriksa status bobot dan mengunduh `RealESRGAN_x4plus.pth` dari rilis resmi:
    ```bash
    python backend/setup_models.py
    ```
-   *(Atau ekstrak manual file `.pth` langsung ke dalam folder `backend/models/`)*.
-3. Jalankan pengujian untuk memverifikasi:
+   *(Untuk bobot klasifikasi `finetuned_model_3class.pth` dan `best_model_3class.pth`, latih ulang melalui `python backend/ml/train_cnn.py` atau salin bobot hasil pelatihan ke `backend/models/`)*.
+2. Jalankan pengujian untuk memverifikasi:
    ```bash
    python backend/tests/test_models.py
    ```

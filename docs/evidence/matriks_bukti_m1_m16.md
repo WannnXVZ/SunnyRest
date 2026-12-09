@@ -1,7 +1,7 @@
 # Matriks Bukti Proyek Terpadu (Minggu 1–16)
 
 **Tema:** P5 Arsip Foto dan Restorasi Terpadu (**SunnyRest**)  
-**Kelompok:** Hanafi Purnama Yudi (AI & Data) · Haikal Alie Rhanditya (Blockchain) · Muhammad Arief Irawan (UI, IPFS & Dokumentasi)  
+**Kelompok:** Muhammad Arief Irawan (Koordinator & Frontend) · Hanafi Purnama Yudi (AI & Pengolahan Data) · Haikal Alie Rhanditya (Blockchain & Backend)  
 **Status:** `direncanakan` | `tersedia` | `diperiksa` | `perlu perbaikan`
 
 ---
