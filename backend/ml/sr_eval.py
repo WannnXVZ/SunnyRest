@@ -120,6 +120,13 @@ def run_benchmark(sample_limit=10):
     hr_dir = os.path.join(base_dir, "hr")
     lr_dir = os.path.join(base_dir, "lr")
     out_dir = os.path.join(base_dir, "output_sr")
+    if not os.path.isdir(hr_dir) or not os.path.isdir(lr_dir):
+        raise FileNotFoundError(
+            "Direktori backend/ml/data/restorasi/{hr,lr} tidak tersedia di repositori rilis "
+            "(citra DIV2K berlisensi nonkomersial dikeluarkan dari distribusi publik/Zenodo). "
+            "Unduh pasangan DIV2K Validation HR secara manual (mis. shivamsark/div2k) "
+            "sesuai backend/ml/data/README.md sebelum menjalankan benchmark ini."
+        )
     os.makedirs(out_dir, exist_ok=True)
 
     files = [f for f in os.listdir(hr_dir) if f.lower().endswith((".png", ".jpg", ".jpeg"))]

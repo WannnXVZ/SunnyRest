@@ -16,7 +16,7 @@ backend/
 │       ├── classifier.py        # EfficientNet-B0, 3 kelas
 │       └── enhancer.py          # Real-ESRGAN x4plus wrapper
 ├── ml/
-│   └── data/                    # Dataset asli (raw, classification, restorasi)
+│   └── data/                    # Dataset asli (raw, classification; lihat ATTRIBUTION.md)
 ml/
 ├── preprocess.py                # Transform konsisten train/val/test
 ├── features.py                  # Histogram warna + GLCM untuk KNN/SVM

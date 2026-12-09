@@ -53,7 +53,7 @@
   - Preprocessing: Normalisasi 0-1, tensor (C, H, W) → GPU
 
 ### 2.2 Training & Data
-- **Data Asli**: DIV2K Validation (resolusi 2K)
+- **Data Evaluasi Lokal**: DIV2K Validation (resolusi 2K, diunduh mandiri secara lokal — tidak didistribusikan di paket rilis/Zenodo)
 - **LR Synthesis**: 
   - Bicubic downscaling 4x dari HR (resolusi asli)
   - Simpan pasangan HR/LR di `ml/data/restorasi/hr/` dan `ml/data/restorasi/lr/`
@@ -83,7 +83,7 @@
 | Intel Image Classification | bangunan, lanskap | seg_train (2048x2048) | CC0 | Hugging Face Hub API |
 | COCO Person | orang | 640x640 | CC BY 4.0 | Hugging Face Hub API |
 | Wikimedia Commons (KITLV) | semua | variabel | Public Domain/CC BY | Wikimedia API |
-| DIV2K | HR (2K) | 2048x2048 | Non-komersial riset | Hugging Face Hub API |
+| DIV2K *(opsional lokal, dikeluarkan dari rilis/Zenodo)* | HR (2K) | 2048x2048 | Non-komersial riset | Hugging Face Hub API (`shivamsark/div2k`) |
 
 ### 3.2 Struktur Manifest (`ml/data/manifest.csv`)
 | Kolom | Deskripsi |
