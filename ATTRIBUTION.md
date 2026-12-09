@@ -2,10 +2,10 @@
 
 Dokumen ini menyediakan atribusi **per berkas** untuk seluruh citra berlisensi Creative Commons serta ringkasan lisensi komponen dalam repositori **SunnyRest**.
 
-> **Transparansi Audit Hak Distribusi (Sebelum Arsip Zenodo):**
-> 1. **DIV2K (`Non-Commercial Research`):** Seluruh `22` berkas citra DIV2K (`backend/ml/data/restorasi/`) telah **dikeluarkan** dari repositori rilis (`develop`) agar paket GitHub/Zenodo tidak mendistribusikan citra DIV2K secara publik. Contoh panduan di `examples/` hanya menggunakan citra **CC0** (`Intel Image Classification`) dan **PNG sintetis**.
-> 2. **Wikimedia Commons (`45` berkas):** Seluruh `40` berkas `CC BY 4.0`, `2` berkas `CC BY-SA 3.0`, dan `3` berkas `Public domain` telah terverifikasi 100% langsung melalui Wikimedia Commons API beserta pencipta/koleksi, judul, URL sumber, dan tautan lisensi.
-> 3. **COCO Person (`100` berkas dari `naufalso/coco-2017-person-val` / COCO `val2017`):** Metadata resmi `captions_val2017.json` menunjukkan bahwa lisensi per berkas di hulu bervariasi (`18 CC BY 2.0`, `9 CC BY-SA 2.0`, `4 CC BY-ND 2.0`, `11 CC BY-NC 2.0`, `29 CC BY-NC-SA 2.0`, `29 CC BY-NC-ND 2.0`), bukan seragam `CC BY 4.0`. Sebanyak `80` berkas terverifikasi aktif di halaman fotografer Flickr, sedangkan `20` berkas halaman Flickr aslinya sudah dihapus/privat (sehingga memakai `coco_id`, `coco_url`, dan URL statis Flickr dari `captions_val2017.json`). Status ini dipertahankan secara utuh di `develop` agar `345` sampel evaluasi naskah tetap konsisten sambil menunggu keputusan akhir dosen sebelum pengunggahan Zenodo (apakah subset COCO `-NC`/`-ND`/halaman-mati juga perlu dikeluarkan dari arsip tarball Zenodo).
+> **Catatan Cakupan Distribusi & Sumber Metadata:**
+> 1. **DIV2K (`Non-Commercial Research`):** Seluruh `22` berkas citra DIV2K (`backend/ml/data/restorasi/`) tidak didistribusikan pada repositori rilis ini. Contoh uji panduan di `examples/` hanya menggunakan citra berlisensi **CC0** (`Intel Image Classification`) dan **PNG sintetis**.
+> 2. **Wikimedia Commons (`45` berkas):** Seluruh `40` berkas `CC BY 4.0`, `2` berkas `CC BY-SA 3.0`, dan `3` berkas `Public domain` terverifikasi langsung melalui Wikimedia Commons API beserta pencipta/koleksi, judul, URL sumber, dan tautan lisensi.
+> 3. **COCO Person (`100` berkas dari `naufalso/coco-2017-person-val` / COCO `val2017`):** Metadata resmi `captions_val2017.json` merinci lisensi hulu masing-masing berkas (`18 CC BY 2.0`, `9 CC BY-SA 2.0`, `4 CC BY-ND 2.0`, `11 CC BY-NC 2.0`, `29 CC BY-NC-SA 2.0`, `29 CC BY-NC-ND 2.0`). Sebanyak `80` berkas terhubung langsung ke halaman fotografer Flickr aktif, sedangkan `20` berkas yang halaman Flickr aslinya tidak lagi publik merujuk ke `coco_id`, `coco_url`, dan URL statis Flickr dari `captions_val2017.json`.
 
 ---
 

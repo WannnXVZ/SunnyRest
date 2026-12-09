@@ -248,22 +248,7 @@ ABI kontrak diekspor melalui `contracts/scripts/export-abi.ts` ke `contracts/dep
 | `0003.png` | `510×339 → 2040×1356` | **23.30** | 21.69 | **0.9474** | 0.9351 |
 | `0006.png` | `339×510 → 1356×2040` | **30.79** | 28.93 | **0.9875** | 0.9856 |
 
-### C. Keterbatasan Eksperimental (Transparan)
+### C. Keterbatasan Eksperimental
 1. **Benchmark SR terbatas 2 citra:** Evaluasi kuantitatif *super-resolution* (`sr_eval_results.json`) hanya dilakukan pada **2 citra** (`0003.png` dan `0006.png`), belum cukup untuk generalisasi statistik luas pada arsip bersejarah terdegradasi. *(Citra DIV2K asal benchmark tersebut tidak ikut didistribusikan pada repositori rilis ini).*
 2. **Bicubic unggul pada PSNR/SSIM piksel:** Pada kedua citra uji tersebut, Bicubic mencatat PSNR dan SSIM lebih tinggi dibanding Real-ESRGAN x4plus akibat *perception-distortion trade-off* (SR berbasis GAN mengutamakan ketajaman tekstur persepsi daripada minimisasi galat MSE per piksel).
 3. **Belum ada uji pengguna subjek manusia (*user study*):** Evaluasi kegunaan (*usability*) skala besar dengan partisipan manusia belum dilaksanakan.
-
----
-
-## 10. Prosedur Tag Rilis & Arsip Zenodo (Menunggu Persetujuan Final)
-
-> **Catatan Penting:** Jangan membuat tag rilis publik, mengunggah arsip ke Zenodo, atau mengajukan naskah sebelum versi final di cabang `main` disepakati bersama tim dan dosen pembimbing.
-
-Setelah cabang `develop` selesai diperiksa tim dan di-merge ke `main`, serta dipastikan bebas dari `.env`, kunci privat, dan berkas DIV2K, buat tag rilis yang identik dengan versi pada naskah (mis. `v1.0.0`):
-
-```powershell
-git checkout main
-git pull origin main
-git tag -a v1.0.0 -m "Release v1.0.0: SunnyRest snapshot matching manuscript evaluation"
-git push origin v1.0.0
-```
