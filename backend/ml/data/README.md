@@ -15,10 +15,12 @@ Dataset disusun sesuai standar spesifikasi panduan P5 untuk klasifikasi foto dan
   - Kategori: Foto arsip sejarah Hindia Belanda (bangunan, lanskap, orang).
   - Lisensi: Public Domain / CC BY 4.0 (tercatat per entri di `manifest.csv`).
   - Unduh: Wikimedia Commons API.
-- **DIV2K Validation HR** (`restorasi/hr/`):
-  - Resolusi 2K asli untuk benchmark Super-Resolution.
-  - Lisensi: Non-komersial riset (CVPR NTIRE Workshop).
-  - Unduh: `shivamsark/div2k` via Hugging Face Hub API.
+- **DIV2K Validation HR** (`restorasi/hr/` — *dikeluarkan dari rilis GitHub/Zenodo*):
+  - Resolusi 2K asli untuk benchmark *Super-Resolution* (`backend/ml/sr_eval.py`).
+  - Lisensi: Non-komersial riset (CVPR NTIRE Workshop). Karena pembatasan lisensi nonkomersial, citra DIV2K **tidak didistribusikan** dalam repositori rilis maupun arsip Zenodo.
+  - Unduh manual untuk reproduksi lokal: `shivamsark/div2k` via Hugging Face Hub API, lalu tempatkan di `backend/ml/data/restorasi/hr/` beserta pasangan downscaling bicubic 4× di `restorasi/lr/`.
+- **Atribusi Lengkap Per Berkas**:
+  - Lihat file [ATTRIBUTION.md](../../../ATTRIBUTION.md) dan kolom atribusi pada `manifest.csv` untuk detail pencipta, judul berkas, URL sumber, dan tautan lisensi seluruh foto `CC BY 4.0` dan `CC BY-SA 3.0`.
 
 ## 2. Struktur Folder
 ```
