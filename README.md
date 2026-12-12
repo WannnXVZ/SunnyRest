@@ -11,6 +11,7 @@
 | Haikal Alie Rhanditya | Blockchain & Backend |
 
 > **Panduan Menjalankan di Mesin Bersih (100% Lokal):** Lihat **[HOW_TO_RUN.md](HOW_TO_RUN.md)** untuk langkah lengkap menjalankan aplikasi, uji AI lokal, node Hardhat `31337`, dan pengujian otomatis tanpa memerlukan akun Pinata maupun jaringan Sepolia milik tim.  
+> **Panduan Testnet Sepolia & Pinata:** Lihat **[SEPOLIA_PINATA_GUIDE.md](SEPOLIA_PINATA_GUIDE.md)** untuk menjalankan aplikasi pada Ethereum Sepolia (`11155111`) menggunakan `PINATA_JWT`.  
 > **Atribusi & Lisensi Per Berkas:** Lihat **[ATTRIBUTION.md](ATTRIBUTION.md)** untuk catatan lengkap pencipta, judul, URL sumber, dan lisensi setiap berkas citra pada dataset.
 
 ---
@@ -101,6 +102,7 @@ SunnyRest/
 ├── .env.example                       # Referensi gabungan variabel environment root
 ├── ATTRIBUTION.md                     # Atribusi lengkap per berkas (Wikimedia Commons & COCO)
 ├── HOW_TO_RUN.md                      # Panduan menjalankan 100% lokal dari mesin bersih
+├── SEPOLIA_PINATA_GUIDE.md            # Panduan menjalankan di Ethereum Sepolia & Pinata
 ├── LICENSE                            # Lisensi MIT proyek
 ├── README.md                          # Dokumentasi utama proyek
 ├── examples/                          # Contoh uji aman publik (CC0 & PNG sintetis)
@@ -213,7 +215,7 @@ Smart contract **`ArsipFotoVersi.sol`** mewarisi `ERC721`, `ERC721URIStorage`, `
 | Jaringan | Chain ID | Alamat Kontrak | Metadata Terverifikasi |
 | :--- | :---: | :--- | :--- |
 | **Hardhat Localhost (Pengujian Bersih)** | `31337` | `0x5FbDB2315678afecb367f032d93F642f64180aa3` | Deployment default jaringan lokal (`contracts/deployments/localhost.json`) |
-| **Ethereum Sepolia Testnet (Snapshot Tim)** | `11155111` | `0xcD95dD3b876175DA2AF6b2a098f655DDFa54F2c8` | Deployer: `0xe8C5AbA3b6c695a882D9e7CeBaaB3E691178b2f8` \| Deployed: `2026-11-23T06:47:56.786Z` (`contracts/deployments/sepolia.json`) |
+| **Ethereum Sepolia Testnet (Snapshot Tim)** | `11155111` | `0x58110f522aF2C7EE7df7d4bA9e4bd9dE693915d3` | Deployer: `0xe8C5AbA3b6c695a882D9e7CeBaaB3E691178b2f8` \| Deployed: `2026-11-24T02:52:59.921Z` (`contracts/deployments/sepolia.json`) |
 
 ABI kontrak diekspor melalui `contracts/scripts/export-abi.ts` ke `contracts/deployments/ArsipFotoVersiABI.json` dan `frontend/src/abi/ArsipFotoVersi.json`.
 
