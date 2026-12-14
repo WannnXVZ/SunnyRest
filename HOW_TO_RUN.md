@@ -2,6 +2,8 @@
 
 Panduan ini disusun agar peninjau (*reviewer*) dapat memasang, menjalankan, dan menguji **SunnyRest** sepenuhnya secara **100% lokal di mesin bersih**, **tanpa** memerlukan akun Pinata, RPC/kontrak Sepolia milik tim, maupun data rahasia (`.env` produksi).
 
+> Jika Anda ingin menjalankan aplikasi pada testnet **Ethereum Sepolia (`11155111`)** menggunakan **Pinata Cloud (`PINATA_JWT`)**, lihat panduan terpisah di **[SEPOLIA_PINATA_GUIDE.md](SEPOLIA_PINATA_GUIDE.md)**.
+
 > Semua perintah di bawah mengasumsikan direktori kerja awal berada di root repositori `SunnyRest/`.
 
 ---
@@ -157,7 +159,7 @@ Skenario ini menjalankan UI Web + Backend AI + Smart Contract `ArsipFotoVersi.so
 4. **Terminal 4 — Konfigurasi & Jalankan Backend Lokal:**
    Salin `backend/.env.example` menjadi `backend/.env` dan sesuaikan untuk lingkungan lokal bersih:
    ```env
-   CORS_ORIGINS=["http://localhost:5173","http://127.0.0.1:5173"]
+   CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
    PINATA_JWT=
    IPFS_API_URL=http://127.0.0.1:5001
    IPFS_GATEWAY=http://127.0.0.1:8080/ipfs/
