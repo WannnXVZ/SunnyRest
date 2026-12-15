@@ -47,14 +47,16 @@ Record the newly deployed contract address in `contracts/deployments/sepolia.jso
 
 Edit `backend/.env`:
 ```env
-PORT=8000
 CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
+PINATA_JWT=YOUR_PINATA_JWT
+IPFS_API_URL=
+IPFS_GATEWAY=https://gateway.pinata.cloud/ipfs/
 VERIFY_ONCHAIN_PAYMENT=true
-ETH_RPC_URL=https://eth-sepolia.g.alchemy.com/v2/YOUR_KEY
+RPC_URL=https://eth-sepolia.g.alchemy.com/v2/YOUR_KEY
 CONTRACT_ADDRESS=0x58110f522aF2C7EE7df7d4bA9e4bd9dE693915d3
 ```
 
-*(Replace `CONTRACT_ADDRESS` if you deployed a new contract instance.)*
+*(Pinata credentials are kept server-side inside `backend/.env` so `PINATA_JWT` is never exposed to the browser. Replace `CONTRACT_ADDRESS` if you deployed a new contract instance.)*
 
 Start the AI server:
 ```bash
@@ -70,11 +72,11 @@ When `VERIFY_ONCHAIN_PAYMENT=true`, `POST /enhance` verifies the supplied `reque
 
 Edit `frontend/.env`:
 ```env
+VITE_API_URL=http://127.0.0.1:8000
+VITE_CHAIN_ID=11155111
 VITE_CONTRACT_ADDRESS_SEPOLIA=0x58110f522aF2C7EE7df7d4bA9e4bd9dE693915d3
 VITE_SEPOLIA_RPC_URL=https://eth-sepolia.g.alchemy.com/v2/YOUR_KEY
-VITE_AI_API_URL=http://127.0.0.1:8000
-VITE_PINATA_JWT=YOUR_PINATA_JWT
-VITE_PINATA_GATEWAY=https://gateway.pinata.cloud/ipfs
+VITE_IPFS_GATEWAY=https://gateway.pinata.cloud/ipfs/
 ```
 
 Start the frontend:

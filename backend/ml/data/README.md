@@ -1,6 +1,6 @@
 # Dataset Classification & Super-Resolution — SunnyRest
 
-Direktori `backend/ml/data/` berisi metadata kurasi dataset (`manifest.csv`, `ATTRIBUTION.md`) dan fitur ekstraksi (`features.csv`) untuk modul klasifikasi 3-kelas (`bangunan`, `lanskap`, `orang`) dan evaluasi super-resolution (`Real-ESRGAN x4plus` vs `Bicubic`).
+Direktori `backend/ml/data/` berisi metadata kurasi dataset (`manifest.csv`, `ATTRIBUTION.md`) untuk modul klasifikasi 3-kelas (`bangunan`, `lanskap`, `orang`) dan evaluasi super-resolution (`Real-ESRGAN x4plus` vs `Bicubic`), sedangkan tabel fitur hasil ekstraksi tersimpan di [`backend/ml/features.csv`](../features.csv).
 
 > **Kebijakan Distribusi Rilis (`v1.0.0`):**
 > Seluruh berkas citra pihak ketiga (`raw/`, `classification/`, dan `restorasi/`) **tidak didistribusikan** dalam repositori rilis GitHub maupun arsip Zenodo untuk mematuhi lisensi hulu dataset:

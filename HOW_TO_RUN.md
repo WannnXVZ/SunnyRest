@@ -89,9 +89,23 @@ cp .env.example .env
 ```
 
 Key environment variables in `backend/.env`:
-- `PORT=8000`
 - `CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173`
+- `IPFS_API_URL=http://127.0.0.1:5001` *(local IPFS Kubo API endpoint; leave `PINATA_JWT` empty for local offline runs)*
+- `IPFS_GATEWAY=http://127.0.0.1:8080/ipfs/` *(or `https://gateway.pinata.cloud/ipfs/` when using Pinata)*
+- `RPC_URL=http://127.0.0.1:8545`
+- `CONTRACT_ADDRESS=0x5FbDB2315678afecb367f032d93F642f64180aa3`
 - `VERIFY_ONCHAIN_PAYMENT=false` *(set `false` when testing `/enhance` standalone via `curl`/Swagger without an active on-chain `requestId`; set `true` when paired with Hardhat/Sepolia transactions)*
+
+### Optional: Use a Local IPFS Kubo Node
+
+All IPFS pinning from the portal is routed through the FastAPI backend (`POST /ipfs/pin-file` and `POST /ipfs/pin-json`) using either `PINATA_JWT` or a local Kubo daemon (`IPFS_API_URL`). To store files on a local IPFS node without Pinata credentials or testnet access:
+
+1. Install Kubo (https://docs.ipfs.tech/install/command-line/) and run `ipfs init` once.
+2. Start the node in a separate terminal: `ipfs daemon`.
+3. In `backend/.env`, set `IPFS_API_URL=http://127.0.0.1:5001` (and keep `PINATA_JWT=` empty), then restart the FastAPI backend.
+4. Upload a file from the portal and check that the returned CID resolves on your node, for example with `ipfs cat <CID>` (and set `VITE_IPFS_GATEWAY=http://127.0.0.1:8080/ipfs/` in `frontend/.env` to preview media via your local Kubo gateway).
+
+No Pinata account or testnet access is needed for this mode.
 
 Run the automated backend verification suite:
 ```bash
@@ -132,11 +146,13 @@ npm install
 cp .env.example .env
 ```
 
-Edit `frontend/.env` for local Hardhat execution:
+Edit `frontend/.env` for local Hardhat + local Kubo execution:
 ```env
-VITE_CONTRACT_ADDRESS_LOCAL=0x5FbDB2315678afecb367f032d93F642f64180aa3
+VITE_API_URL=http://127.0.0.1:8000
+VITE_CHAIN_ID=31337
 VITE_LOCAL_RPC_URL=http://127.0.0.1:8545
-VITE_AI_API_URL=http://127.0.0.1:8000
+VITE_CONTRACT_ADDRESS_LOCAL=0x5FbDB2315678afecb367f032d93F642f64180aa3
+VITE_IPFS_GATEWAY=http://127.0.0.1:8080/ipfs/
 ```
 
 Run frontend unit tests and production build verification:
@@ -150,4 +166,4 @@ Start the development server:
 ```bash
 npm run dev
 ```
-Open `http://127.0.0.1:5173` in your browser. If Pinata credentials are omitted in `frontend/.env`, SunnyRest automatically uses local fallback mode so all upload, classification, restoration, and ERC-721 provenance flows remain testable locally.
+Open `http://127.0.0.1:5173` in your browser. Ensure the Hardhat node (`127.0.0.1:8545`), FastAPI backend (`127.0.0.1:8000`), and local IPFS Kubo daemon (`127.0.0.1:5001`, or `PINATA_JWT` in `backend/.env`) are running to execute the full end-to-end pinning and ERC-721 provenance workflow.

@@ -12,7 +12,7 @@
    - Registers root photographs (`parentId = 0`) and restored derivative tokens (`parentId > 0`) as immutable ERC-721 tokens (`ERC721URIStorage` + OpenZeppelin `AccessControl`).
    - Enforces duplicate prevention on `fileHash` (`bytes32`), stores IPFS `cid` and SHA-256 checksum per version, emits audit events, and handles curator-gated minting (`CURATOR_ROLE`).
    - Supports on-chain restoration fee requests (`ajukanRestorasi`, `0.01 ETH`) with excess refund and owner withdrawal protected by `ReentrancyGuard`.
-4. **Web3 Archive Portal (`React` + `TypeScript`)**: Wallet connection (`ethers` v6 + MetaMask), Sepolia/Hardhat network synchronization, restoration fee submission, curator publishing, IPFS metadata pinning via Pinata (plus local JSON/preview fallback), and public verification portal.
+4. **Web3 Archive Portal (`React 18` + `TypeScript`)**: Wallet connection (`ethers` v6 + MetaMask), Sepolia/Hardhat network synchronization, restoration fee submission, curator publishing, IPFS metadata pinning via backend proxy (`Pinata` or local `Kubo` node), and public verification portal.
 
 ---
 
@@ -20,9 +20,9 @@
 
 ```text
 SunnyRest/
-├── contracts/               # Solidity smart contracts (ArsipFotoVersi.sol), Hardhat tests, deployment manifests
-├── backend/                 # FastAPI inference service, model setup script, ML training/evaluation scripts & JSON logs
-├── frontend/                # React 19 + TypeScript + Vite Web3 portal & Vitest suite
+├── contracts/               # Solidity smart contract (contracts/ArsipFotoVersi.sol), Hardhat tests, deployments
+├── backend/                 # FastAPI service, setup_models.py, backend/ml/train_cnn.py & features.csv, experiment logs
+├── frontend/                # React 18.3.1 + TypeScript + Vite Web3 portal & Vitest suite
 ├── examples/                # Pure programmatic synthetic PNG samples (CC0 1.0) + sample 4x SR output
 ├── docs/                    # Architecture evidence logs & integration checklist
 ├── README.md                # Project overview & reproduction summary

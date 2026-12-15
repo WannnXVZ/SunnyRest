@@ -10,7 +10,7 @@
 
 | ID | Minggu & Materi | Posisi (K/P/E) | Lokasi Bukti & Prosedur | Hasil Aktual & Status | Penanggung Jawab |
 |---|---|---|---|---|---|
-| **AI-01** | M1: Konsep, paradigma & etika AI | K/P | `backend/ml/data/README.md`, `backend/ml/data/manifest.csv`, `ATTRIBUTION.md` | 276 citra teraudit (Intel Image Classification, Wikimedia Commons KITLV, COCO Person; 69 citra NC dikeluarkan dan biner dataset tidak didistribusikan di paket rilis, disertai panduan unduh ulang); status: `tersedia` | Hanafi |
+| **AI-01** | M1: Konsep, paradigma & etika AI | K/P | `backend/ml/data/README.md`, `backend/ml/data/manifest.csv`, `ATTRIBUTION.md` | 272 citra teraudit (Intel Image Classification, Wikimedia Commons KITLV, COCO Person; 69 citra `CC BY-NC*` dan 4 citra `CC BY-ND 2.0` dikeluarkan dari manifest, biner dataset tidak didistribusikan di paket rilis, disertai panduan unduh ulang); status: `tersedia` | Hanafi |
 | **AI-02** | M2: Pencarian BFS/DFS dan A* | P | `portfolio/ai/` *(isi artefak praktikum M2)* | Status: `direncanakan` | Tim |
 | **AI-03** | M3: Praproses & ekstraksi fitur media | K/P | `backend/ml/preprocess.py`, `backend/ml/features.py` | Resize, normalisasi ImageNet, histogram warna + GLCM (`features.csv` 345 sampel); status: `tersedia` | Hanafi |
 | **AI-04** | M4: Supervised learning KNN/SVM | K/P | `backend/ml/train_baseline.py`, `backend/experiments/baseline_results.json` | 48 test: KNN Acc 0.48 (Macro-F1 0.4517); SVM Acc 0.50 (Macro-F1 0.5016); status: `tersedia` | Hanafi |
