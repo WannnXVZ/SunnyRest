@@ -1,0 +1,63 @@
+{
+  "networkName": "localhost",
+  "chainId": "31337",
+  "contractAddress": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+  "deployer": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+  "capturedAt": "2026-12-15T04:45:01.796Z",
+  "biayaRestorasiEth": "0.01",
+  "transactions": {
+    "deploy": {
+      "txHash": "0x4efcf876af62b77ddc8288426fe44f00c9f0b73b72a5e2419afaec148794d3aa",
+      "blockNumber": 1,
+      "gasUsed": "2249359",
+      "initDataLengthBytes": 10270
+    },
+    "terbitkanVersi_asli": {
+      "tokenId": 1,
+      "parentId": 0,
+      "to": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+      "fileHash": "0x51fd6b36353c34a5420a9eef2c9906b2f30be741473421efaca21719259dafd4",
+      "uri": "ipfs://bafybeidraftasli0001/metadata.json",
+      "txHash": "0x6f722362d07616edb45c899b36130c59a2f55b3670f8742e9e598b145b9a607d",
+      "blockNumber": 2,
+      "gasUsed": "222028"
+    },
+    "ajukanRestorasi": {
+      "requestId": 1,
+      "parentId": 1,
+      "pemohon": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+      "valueEth": "0.01",
+      "contractBalanceAfterEth": "0.01",
+      "txHash": "0xbaf59b3247f154a0210140f925908526b19fc533b57508dfc52752a32376604e",
+      "blockNumber": 3,
+      "gasUsed": "144205"
+    },
+    "terbitkanVersiRestorasi_turunan": {
+      "tokenId": 2,
+      "parentId": 1,
+      "requestId": 1,
+      "to": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+      "fileHash": "0x8ae93885afb44980d62da5a3d28e7bcbd24c56ba824ef64f2bba9cf7968d381b",
+      "uri": "ipfs://bafybeidraftsrx40002/metadata.json",
+      "txHash": "0xcd16bd14fa4762e1fc317b280410c26f8863949eb2e21cfd3cc30c4e7f46377d",
+      "blockNumber": 4,
+      "gasUsed": "240503"
+    },
+    "transferFrom": {
+      "tokenId": 1,
+      "from": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+      "to": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      "newOwner": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      "txHash": "0xaeb044a6b5c811b6fa416999333154e708a535425ced66e47c81b0e2ed9a44be",
+      "blockNumber": 5,
+      "gasUsed": "59889"
+    },
+    "tarikBiaya": {
+      "tujuan": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+      "contractBalanceAfterEth": "0.0",
+      "txHash": "0xbbb8e3b3fec62ddeefb2186273a116036bb84f7aa43c58a0e5e59d67fc9dc42f",
+      "blockNumber": 6,
+      "gasUsed": "39820"
+    }
+  }
+}
