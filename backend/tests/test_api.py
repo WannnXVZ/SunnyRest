@@ -5,6 +5,7 @@ import os
 import sys
 from unittest.mock import MagicMock, patch
 
+import requests
 from fastapi.testclient import TestClient
 from PIL import Image
 
@@ -367,3 +368,120 @@ def test_persistent_submissions_lifecycle_and_exact_hash(tmp_path):
                 files={"file": ("sr_big.png", sr_bytes, "image/png")},
             )
             assert too_big_pin.status_code == 413
+
+
+def test_int04_curator_override_final_category_keeps_ai_prediction_separate(tmp_path):
+    """INT-04: backend menyimpan koreksi kurator pada finalCategory terpisah dari aiPrediction (belum memakai field snake_case category_final)."""
+    from app import main as real_main
+    from app.config import settings
+
+    client = TestClient(real_main.app)
+    png_bytes = _make_png_bytes(32, 32)
+    payload = {
+        "title": "Koreksi Kategori KITLV",
+        "creator": "Kurator",
+        "source": "KITLV",
+        "licenseInfo": "CC BY 4.0",
+        "initialCategory": "lanskap",
+        "finalCategory": "lanskap",
+        "status": "menunggu_tinjauan",
+        "aiPrediction": {
+            "category": "lanskap",
+            "confidence": 0.4144,
+            "advisoryNote": "Saran AI: lanskap",
+        },
+        "createdAt": "15 Dec 2026",
+        "updatedAt": "15 Dec 2026",
+    }
+
+    with patch.object(settings, "STORAGE_DIR", str(tmp_path)):
+        created = client.post(
+            "/submissions",
+            files={"file": ("kitlv_test.png", png_bytes, "image/png")},
+            data={"payload": json.dumps(payload)},
+        )
+        assert created.status_code == 200
+        sub_id = created.json()["id"]
+
+        # Kurator mengoreksi kategori final dari 'lanskap' ke 'bangunan'
+        patched = client.patch(
+            f"/submissions/{sub_id}",
+            json={"finalCategory": "bangunan", "status": "disetujui"},
+        )
+        assert patched.status_code == 200
+        body = patched.json()
+        assert body["finalCategory"] == "bangunan"
+        assert body["aiPrediction"]["category"] == "lanskap"
+        assert body["aiPrediction"]["confidence"] == 0.4144
+
+        # Verifikasi fitur aktual submissions.py: field snake_case category_final diabaikan PATCHABLE_FIELDS
+        ignored_snake = client.patch(
+            f"/submissions/{sub_id}",
+            json={"category_final": "orang"},
+        )
+        assert ignored_snake.status_code == 200
+        assert ignored_snake.json()["finalCategory"] == "bangunan"
+        assert "category_final" not in ignored_snake.json()
+
+        listed = client.get("/submissions").json()["items"]
+        assert listed[0]["finalCategory"] == "bangunan"
+        assert listed[0]["aiPrediction"]["category"] == "lanskap"
+
+    # Metadata JSON menuju IPFS (dirakit frontend) mempertahankan category_final terpisah dari ai_category & ai_confidence
+    fake_kubo_resp = MagicMock(
+        ok=True,
+        status_code=200,
+        json=lambda: {"Hash": "bafybeicuratoroverridejson"},
+    )
+    with patch.object(settings, "PINATA_JWT", ""), patch.object(
+        settings, "IPFS_API_URL", "http://127.0.0.1:5001"
+    ), patch("app.ipfs.requests.post", return_value=fake_kubo_resp) as mock_pin:
+        res_pin = client.post(
+            "/ipfs/pin-json",
+            json={
+                "filename": "metadata.json",
+                "metadata": {
+                    "category_final": "bangunan",
+                    "ai_category": "lanskap",
+                    "ai_confidence": 0.4144,
+                },
+            },
+        )
+        assert res_pin.status_code == 200
+        assert res_pin.json()["cid"] == "bafybeicuratoroverridejson"
+        pinned_bytes = mock_pin.call_args.kwargs["files"]["file"][1]
+        pinned_meta = json.loads(pinned_bytes.decode("utf-8"))
+        assert pinned_meta["category_final"] == "bangunan"
+        assert pinned_meta["ai_category"] == "lanskap"
+        assert pinned_meta["ai_confidence"] == 0.4144
+
+
+def test_int06_ipfs_unavailable_returns_503_and_missing_file_returns_404(tmp_path):
+    """INT-06: node IPFS tidak terjangkau mengembalikan 503 (tanpa CID palsu), berkas hilang 404, dan modifikasi byte mengubah SHA-256."""
+    from app import main as real_main
+    from app.config import settings
+
+    client = TestClient(real_main.app)
+    png_bytes = _make_png_bytes(24, 24)
+    tampered_bytes = png_bytes + b"tampered"
+    assert hashlib.sha256(tampered_bytes).hexdigest() != hashlib.sha256(png_bytes).hexdigest()
+
+    with patch.object(settings, "PINATA_JWT", ""), patch.object(
+        settings, "IPFS_API_URL", "http://127.0.0.1:59999"
+    ), patch("app.ipfs.requests.post", side_effect=requests.RequestException("Connection refused")):
+        pin_file = client.post(
+            "/ipfs/pin-file",
+            files={"file": ("arsip.png", png_bytes, "image/png")},
+        )
+        assert pin_file.status_code == 503
+        assert "cid" not in pin_file.json()
+
+        pin_json = client.post(
+            "/ipfs/pin-json",
+            json={"metadata": {"title": "Uji Putus IPFS"}, "filename": "metadata.json"},
+        )
+        assert pin_json.status_code == 503
+
+    with patch.object(settings, "STORAGE_DIR", str(tmp_path)):
+        missing = client.get("/storage/files/tidak_ada_di_ipfs.png")
+        assert missing.status_code == 404

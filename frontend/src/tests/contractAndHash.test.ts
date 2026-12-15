@@ -1,14 +1,19 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi, afterEach } from 'vitest';
 import { Interface, parseEther } from 'ethers';
 import ArsipFotoVersiABI from '../abi/ArsipFotoVersi.json';
 import { NETWORKS, DEFAULT_CHAIN_ID } from '../config/networks';
-import { truncateIdentifier } from '../lib/hash';
+import { computeFileSHA256, truncateIdentifier } from '../lib/hash';
 import {
   normalizeBytes32Hash,
   normalizeHexHash,
   parseContractError,
 } from '../lib/contract';
-import { IPFS_GATEWAY, resolveIpfsUrl } from '../lib/ipfs';
+import {
+  IPFS_GATEWAY,
+  fetchIpfsJson,
+  pinFileToIpfs,
+  resolveIpfsUrl,
+} from '../lib/ipfs';
 import { isArchiveOwnedBy, isArchivePrivate } from '../lib/ownership';
 import { extractTransactionReceipts, parseArchiveTimestamp } from '../lib/receipts';
 import { ArchiveItem } from '../types';
@@ -197,5 +202,57 @@ describe('Utilitas Hash, IPFS URL, Konfigurasi Jaringan & Parser Error Kontrak',
     expect(receipts[2].archiveId).toBe('SR-0003');
     expect(receipts[3].type).toBe('mint_original');
     expect(receipts[3].archiveId).toBe('SR-0001');
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('INT-06 (a): fetchIpfsJson mengembalikan null dan pinFileToIpfs melempar error jelas saat IPFS tidak tersedia', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: false,
+        status: 404,
+      })
+    );
+    await expect(fetchIpfsJson('ipfs://bafybeihilang404')).resolves.toBeNull();
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockRejectedValue(new TypeError('Failed to fetch'))
+    );
+    await expect(fetchIpfsJson('ipfs://bafybeimati')).resolves.toBeNull();
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: false,
+        status: 503,
+        json: async () => ({ detail: 'Node IPFS Kubo tidak dapat dijangkau' }),
+      })
+    );
+    await expect(
+      pinFileToIpfs(new Blob([new Uint8Array([1, 2, 3])]), 'arsip.png')
+    ).rejects.toThrow('Node IPFS Kubo tidak dapat dijangkau');
+  });
+
+  it('INT-06 (b): computeFileSHA256 mendeteksi ketidakcocokan hash saat konten berkas berbeda dari originalHash', async () => {
+    const originalBytes = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
+    const tamperedBytes = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 11]);
+
+    const originalHash = normalizeHexHash(
+      await computeFileSHA256(new Blob([originalBytes], { type: 'image/png' }))
+    );
+    const sameFileHash = normalizeHexHash(
+      await computeFileSHA256(new Blob([originalBytes], { type: 'image/png' }))
+    );
+    const tamperedHash = normalizeHexHash(
+      await computeFileSHA256(new Blob([tamperedBytes], { type: 'image/png' }))
+    );
+
+    expect(originalHash).toMatch(/^[0-9a-f]{64}$/);
+    expect(sameFileHash).toBe(originalHash);
+    expect(tamperedHash).not.toBe(originalHash);
   });
 });
