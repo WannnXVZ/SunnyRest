@@ -43,6 +43,6 @@
 ## Verified Test Results (`v1.0.0`)
 
 - **Smart Contracts (`npx hardhat test`):** `35 passing`
-- **Backend API (`pytest tests/test_api.py -v`):** `9 passed`
+- **Backend API (`pytest tests/test_api.py -v`):** `11 passed` (`14 passed` across `pytest tests -v`)
 - **Backend Model Pipeline (`python tests/test_models.py`):** `3/3 passed`
-- **Frontend Unit & Build (`npm test && npm run build`):** `7 passed` + clean Vite production bundle
+- **Frontend Unit & Build (`npm test && npm run build`):** `9 passed` + clean Vite production bundle

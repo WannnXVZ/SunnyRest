@@ -113,9 +113,9 @@ Verified cleanly on release `v1.0.0`:
 | Component | Command | Result |
 | :--- | :--- | :--- |
 | **Smart Contract** | `cd contracts && npx hardhat test` | **35 passing** |
-| **Backend API** | `cd backend && pytest tests/test_api.py -v` | **9 passed** |
+| **Backend API** | `cd backend && pytest tests/test_api.py -v` | **11 passed** (`14 passed` across `pytest tests -v`) |
 | **Backend Models** | `cd backend && python tests/test_models.py` | **3/3 passed** |
-| **Frontend Unit & Build** | `cd frontend && npm test && npm run build` | **7 passed** (`vitest`) + clean Vite build |
+| **Frontend Unit & Build** | `cd frontend && npm test && npm run build` | **9 passed** (`vitest`) + clean Vite build |
 
 ---
 
