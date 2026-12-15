@@ -112,7 +112,7 @@ Run the automated backend verification suite:
 pytest tests/test_api.py -v
 python tests/test_models.py
 ```
-Expected results: **9 passed** (`test_api.py`) and **3/3 passed** (`test_models.py`).
+Expected results: **11 passed** (`test_api.py`; or **14 passed** via `pytest tests -v`) and **3/3 passed** (`test_models.py`).
 
 ### 4.4 Start FastAPI Server & Smoke-Test with Synthetic Examples
 
@@ -160,7 +160,7 @@ Run frontend unit tests and production build verification:
 npm test
 npm run build
 ```
-Expected result: **7 passed** (`vitest`) and clean Vite bundle in `frontend/dist/`.
+Expected result: **9 passed** (`vitest`) and clean Vite bundle in `frontend/dist/`.
 
 Start the development server:
 ```bash
