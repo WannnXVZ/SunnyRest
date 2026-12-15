@@ -231,6 +231,7 @@ frontend/dist/
 contracts/artifacts/
 contracts/cache/
 contracts/coverage/
+contracts/reports/coverage/
 contracts/typechain-types/
 coverage.json
 .vite/

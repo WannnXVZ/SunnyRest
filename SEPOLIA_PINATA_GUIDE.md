@@ -1,117 +1,97 @@
-# Panduan Menjalankan SunnyRest di Ethereum Sepolia & Pinata (`SEPOLIA_PINATA_GUIDE.md`)
+# Sepolia Testnet & Pinata IPFS Deployment Guide (`v1.0.0`)
 
-Panduan ini menjelaskan cara menjalankan **SunnyRest** pada jaringan testnet **Ethereum Sepolia (`chainId: 11155111`)** dengan penyimpanan IPFS melalui **Pinata Cloud (`PINATA_JWT`)**, sesuai konfigurasi proyek yang telah diuji oleh tim.
-
-> Untuk menjalankan proyek secara **100% lokal** tanpa akun Pinata dan tanpa jaringan Sepolia (menggunakan Hardhat Localhost `31337` dan/atau node IPFS Kubo lokal), lihat **[HOW_TO_RUN.md](HOW_TO_RUN.md)**.
+This guide documents how to run **SunnyRest** against **Ethereum Sepolia** (Chain ID `11155111`) and **Pinata IPFS**, matching the team's verified Sepolia deployment.
 
 ---
 
-## 0. Prasyarat & Keamanan Testnet
+## 1. Prerequisites
 
-- **Lingkungan Kode & Bobot AI:** Sudah memasang dependensi Python (`backend/requirements.txt`), Node.js (`contracts/` dan `frontend/`), serta menyiapkan bobot model `.pth` (`python backend/setup_models.py` / `python backend/ml/train_cnn.py`) sesuai `HOW_TO_RUN.md`.
-- **Akun Pinata:** Siapkan **`PINATA_JWT`** (API Key dengan izin `pinFileToIPFS` dan `pinJSONToIPFS`). Backend membaca `PINATA_JWT` langsung dari server sehingga kunci tidak pernah dikirim ke browser.
-- **Wallet MetaMask (Ethereum Sepolia):**
-  - Aktifkan jaringan **Ethereum Sepolia** (`Chain ID: 11155111`).
-  - Pastikan wallet memiliki saldo **Sepolia ETH** yang cukup untuk biaya gas deployment/kurasi maupun pengajuan restorasi **`0.01 ETH`** per permintaan.
-- **Keamanan Kunci:** Gunakan **hanya** wallet khusus pengembangan/testnet. **Jangan pernah** melacak atau mengunggah file `.env`, `PRIVATE_KEY`, maupun `PINATA_JWT` ke Git.
+1. Complete local dependencies from [`HOW_TO_RUN.md`](HOW_TO_RUN.md) (**Node.js 20+**, **Python 3.11+**).
+2. **MetaMask wallet** connected to Ethereum Sepolia with Sepolia test ETH (faucet funds for `0.01 ETH` restoration fee + gas).
+3. **Sepolia JSON-RPC URL** (e.g., Alchemy, Infura, or public Sepolia RPC).
+4. **Pinata IPFS account & API JWT** from Pinata (`https://app.pinata.cloud/`).
+   - **Important:** Never commit `.env` files, private keys, or Pinata JWTs into Git.
 
 ---
 
-## 1. Penyiapan Smart Contract di Sepolia (`contracts/`)
+## 2. Smart Contract Deployment on Sepolia
 
-Pada `contracts/contracts/ArsipFotoVersi.sol`, akun yang melakukan deployment (`deployer`) otomatis ditetapkan sebagai pemegang **`DEFAULT_ADMIN_ROLE`** dan **`CURATOR_ROLE`**. Pilih salah satu opsi berikut:
-
-### Opsi A — Deploy Kontrak Baru Sendiri *(Disarankan untuk Uji Kurator Penuh)*
-1. Salin template environment kontrak:
-   ```powershell
-   cd contracts
-   Copy-Item .env.example .env
-   ```
-2. Isi `contracts/.env` dengan RPC Sepolia dan private key wallet kurator/deployer testnet Anda:
-   ```env
-   SEPOLIA_RPC_URL=https://ethereum-sepolia-rpc.publicnode.com
-   PRIVATE_KEY=0x<PRIVATE_KEY_WALLET_SEPOLIA_ANDA>
-   ETHERSCAN_API_KEY=<OPSIONAL_API_KEY_ETHERSCAN>
-   REPORT_GAS=true
-   ```
-3. Jalankan deployment ke jaringan Sepolia:
-   ```powershell
-   npm ci
-   npm run deploy:sepolia
-   ```
-   Skrip `contracts/scripts/deploy.ts` akan mencetak alamat kontrak baru dan menyimpannya ke `contracts/deployments/sepolia.json`.
-4. *(Opsional)* Verifikasi source code kontrak di Etherscan Sepolia:
-   ```powershell
-   npx hardhat verify --network sepolia <ALAMAT_KONTRAK_BARU> <ALAMAT_DEPLOYER>
-   ```
-
-### Opsi B — Menggunakan Kontrak Sepolia Terpasang Tim *(Uji Baca / Verifikasi / Pemohon)*
-Jika hanya ingin mencoba portal publik, verifikasi hash, atau pengajuan pemohon tanpa mendeploy kontrak baru, gunakan alamat kontrak Sepolia pada `contracts/deployments/sepolia.json`:
-- **Contract Address:** `0x58110f522aF2C7EE7df7d4bA9e4bd9dE693915d3`
+SunnyRest already includes a verified Sepolia deployment manifest in `contracts/deployments/sepolia.json`:
+- **Contract (`ArsipFotoVersi`):** `0x58110f522aF2C7EE7df7d4bA9e4bd9dE693915d3`
 - **Chain ID:** `11155111`
-- **Deployer / Curator:** `0xe8C5AbA3b6c695a882D9e7CeBaaB3E691178b2f8` *(fungsi kurasi on-chain hanya dapat ditandatangani wallet kurator terkait)*.
+- **Deployer:** `0xe8C5AbA3b6c695a882D9e7CeBaaB3E691178b2f8`
+
+To deploy your own fresh instance on Sepolia:
+
+```bash
+cd contracts
+cp .env.example .env
+```
+
+Set inside `contracts/.env`:
+```env
+SEPOLIA_RPC_URL=https://eth-sepolia.g.alchemy.com/v2/YOUR_KEY
+DEPLOYER_PRIVATE_KEY=0xYOUR_TESTNET_PRIVATE_KEY
+```
+
+Deploy to Sepolia:
+```bash
+npx hardhat run scripts/deploy.ts --network sepolia
+```
+
+Record the newly deployed contract address in `contracts/deployments/sepolia.json` (and note that historical transactions emitted on an earlier contract address remain on Etherscan under that earlier address; a new contract maintains an independent ERC-721 registry).
 
 ---
 
-## 2. Konfigurasi & Jalankan Backend FastAPI (`backend/`)
+## 3. Backend AI Configuration for Sepolia On-Chain Payment Gate
 
-1. Salin `backend/.env.example` menjadi `backend/.env` dan arahkan ke **Pinata** serta **Ethereum Sepolia**:
-   ```env
-   CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
-   PINATA_JWT=<JWT_PINATA_ANDA>
-   IPFS_API_URL=
-   IPFS_GATEWAY=https://gateway.pinata.cloud/ipfs/
-   RPC_URL=https://ethereum-sepolia-rpc.publicnode.com
-   CONTRACT_ADDRESS=<ALAMAT_KONTRAK_SEPOLIA_ANDA>
-   VERIFY_ONCHAIN_PAYMENT=true
-   ```
-   > **Catatan:**
-   > - `CORS_ORIGINS` memakai format dipisahkan koma (tanpa tanda kurung siku JSON) sesuai parser di `backend/app/config.py`.
-   > - Kosongkan `IPFS_API_URL` saat menggunakan Pinata (`backend/app/ipfs.py` memprioritaskan `PINATA_JWT`).
-   > - Pastikan `RPC_URL` dan `CONTRACT_ADDRESS` menunjuk ke kontrak Sepolia yang sama agar `backend/app/onchain.py` memverifikasi transaksi `0.01 ETH` dengan benar.
+Edit `backend/.env`:
+```env
+PORT=8000
+CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
+VERIFY_ONCHAIN_PAYMENT=true
+ETH_RPC_URL=https://eth-sepolia.g.alchemy.com/v2/YOUR_KEY
+CONTRACT_ADDRESS=0x58110f522aF2C7EE7df7d4bA9e4bd9dE693915d3
+```
 
-2. Jalankan server API:
-   ```powershell
-   cd backend
-   uvicorn app.main:app --host 127.0.0.1 --port 8000
-   ```
-   Pastikan `http://127.0.0.1:8000/health` mengembalikan `"classifier_loaded": true`, `"sr_loaded": true`, dan `"ipfs_configured": true`.
+*(Replace `CONTRACT_ADDRESS` if you deployed a new contract instance.)*
+
+Start the AI server:
+```bash
+cd backend
+uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+When `VERIFY_ONCHAIN_PAYMENT=true`, `POST /enhance` verifies the supplied `request_id` against `ArsipFotoVersi` on Sepolia before running `RealESRGAN_x4plus` restoration.
 
 ---
 
-## 3. Konfigurasi & Jalankan Frontend React (`frontend/`)
+## 4. Frontend Configuration with Sepolia & Pinata
 
-1. Salin `frontend/.env.example` menjadi `frontend/.env`:
-   ```env
-   VITE_API_URL=http://127.0.0.1:8000
-   VITE_CHAIN_ID=11155111
-   VITE_LOCAL_RPC_URL=http://127.0.0.1:8545
-   VITE_CONTRACT_ADDRESS_LOCAL=0x5FbDB2315678afecb367f032d93F642f64180aa3
-   VITE_SEPOLIA_RPC_URL=https://ethereum-sepolia-rpc.publicnode.com
-   VITE_CONTRACT_ADDRESS_SEPOLIA=<ALAMAT_KONTRAK_SEPOLIA_ANDA>
-   VITE_IPFS_GATEWAY=https://gateway.pinata.cloud/ipfs/
-   ```
+Edit `frontend/.env`:
+```env
+VITE_CONTRACT_ADDRESS_SEPOLIA=0x58110f522aF2C7EE7df7d4bA9e4bd9dE693915d3
+VITE_SEPOLIA_RPC_URL=https://eth-sepolia.g.alchemy.com/v2/YOUR_KEY
+VITE_AI_API_URL=http://127.0.0.1:8000
+VITE_PINATA_JWT=YOUR_PINATA_JWT
+VITE_PINATA_GATEWAY=https://gateway.pinata.cloud/ipfs
+```
 
-2. Jalankan frontend:
-   ```powershell
-   cd frontend
-   npm ci
-   npm run dev
-   ```
-   Buka `http://localhost:5173` di browser.
+Start the frontend:
+```bash
+cd frontend
+npm run dev
+```
 
 ---
 
-## 4. Alur Uji End-to-End di Sepolia & Pinata
+## 5. End-to-End Verification Flow Using Synthetic Examples
 
-1. **Koneksi MetaMask:** Hubungkan wallet ke jaringan **Ethereum Sepolia (`11155111`)**.
-2. **Pengajuan Pemohon & Pinata IPFS:**
-   - Masuk sebagai **Pemohon**, unggah foto contoh aman publik (mis. `examples/sample_building_cc0.jpg`).
-   - Backend menjalankan klasifikasi AI (`POST /predict`) dan melakukan pinning berkas + metadata JSON ke Pinata (`POST /ipfs/pin-file`, `POST /ipfs/pin-json`).
-3. **Kurasi & Minting Asli (Wallet `CURATOR_ROLE`):**
-   - Masuk sebagai **Kurator**, setujui pengajuan, dan konfirmasi transaksi minting di MetaMask hingga muncul receipt Sepolia.
-4. **Pengajuan Restorasi `0.01 ETH` & Super-Resolution 4×:**
-   - Pemohon membayar biaya escrow `0.01 ETH` on-chain ke kontrak -> backend memverifikasi pembayaran melalui `RPC_URL` dan menjalankan *super-resolution* `Real-ESRGAN x4plus` -> hasilnya dipin ke Pinata lalu di-mint sebagai token turunan (`parentId` menunjuk ke token induk).
-5. **Verifikasi On-Chain & Etherscan:**
-   - Buka halaman **Verifikasi** (`VerificationPage`) dan uji pencarian berdasarkan **Token ID**, **Hash SHA-256** (`hashTerpakai`), atau **Transaction Hash** (`getTransactionReceipt`), serta bandingkan dengan catatan publik pada `https://sepolia.etherscan.io`.
-   - *(Catatan migrasi kontrak: jika Anda mendeploy alamat kontrak baru, transaksi dari kontrak Sepolia lama tetap permanen di blockchain/Etherscan Sepolia dan tetap bisa diverifikasi melalui input **Transaction Hash**, sedangkan state `hashTerpakai` kontrak baru dimulai dari kosong).*
+You can safely test the entire Sepolia + Pinata workflow using the synthetic `CC0 1.0` test assets in `examples/` (`sample_synthetic_building.png`, `sample_synthetic_landscape.png`, `sample_synthetic.png`):
+
+1. **Connect MetaMask** to **Ethereum Sepolia (`11155111`)** in the SunnyRest portal.
+2. **Upload & Pin Original**: Select `examples/sample_synthetic_building.png`; the browser computes the local SHA-256 checksum, pins media + metadata JSON to Pinata IPFS, and calls `terbitkanVersi(0, fileHash, cid, tokenURI)` (`CURATOR_ROLE` wallet).
+3. **Request Restoration (`0.01 ETH`)**: Call `ajukanRestorasi(parentTokenId)` via MetaMask to obtain `request_id`.
+4. **AI Super-Resolution**: Submit the parent photo + `request_id` to `POST /enhance` to produce the 4x restored PNG.
+5. **Publish Restored Child Version**: Pin the restored PNG to Pinata IPFS and call `terbitkanVersi(parentTokenId, restoredFileHash, restoredCid, restoredTokenURI)`.
+6. **Verify Integrity**: Open the public Verification page using Token ID, SHA-256 hash, or Transaction Hash to confirm parent-child lineage and IPFS/on-chain hash equality.

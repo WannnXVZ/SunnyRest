@@ -103,4 +103,4 @@ python ml/sr_eval.py
 
 ## Python
 
-Python 3.10+ dengan PyTorch CUDA 12.8 (di `.venv`).
+Python 3.11+ dengan PyTorch CUDA 12.8 (di `.venv`).

@@ -1,192 +1,153 @@
-# Panduan Menjalankan SunnyRest dari Mesin Bersih (`HOW_TO_RUN.md`)
+# Clean-Machine Installation & Local Execution Guide (`v1.0.0`)
 
-Panduan ini disusun agar peninjau (*reviewer*) dapat memasang, menjalankan, dan menguji **SunnyRest** sepenuhnya secara **100% lokal di mesin bersih**, **tanpa** memerlukan akun Pinata, RPC/kontrak Sepolia milik tim, maupun data rahasia (`.env` produksi).
+This guide provides step-by-step instructions to install, configure, test, and run **SunnyRest** completely locally on a clean machine without requiring team production accounts or external paid services.
 
-> Jika Anda ingin menjalankan aplikasi pada testnet **Ethereum Sepolia (`11155111`)** menggunakan **Pinata Cloud (`PINATA_JWT`)**, lihat panduan terpisah di **[SEPOLIA_PINATA_GUIDE.md](SEPOLIA_PINATA_GUIDE.md)**.
-
-> Semua perintah di bawah mengasumsikan direktori kerja awal berada di root repositori `SunnyRest/`.
+For Ethereum Sepolia testnet deployment and Pinata IPFS pinning, refer to [`SEPOLIA_PINATA_GUIDE.md`](SEPOLIA_PINATA_GUIDE.md).
 
 ---
 
-## 0. Prasyarat Sistem
+## 1. System Requirements
 
+- **Node.js `20+`** and `npm` *(required by Hardhat `@nomicfoundation/edr` and the Vite React frontend)*
+- **Python `3.11+`** and `pip` *(required by `pandas`, `scikit-learn`, and `scikit-image` in `backend/requirements.txt`)*
 - **Git**
-- **Python 3.11+** (teruji di `3.11.9`) dengan `pip` dan `venv`
-- **Node.js 20+** & **npm** (teruji di `v26.13.0` / `npm 11.20.0`)
-- *(Opsional untuk uji UI penuh di browser)*: Ekstensi **MetaMask** dan/atau node **IPFS Kubo** lokal (`ipfs daemon`) jika ingin menguji pinning IPFS end-to-end tanpa akun Pinata.
+- *(Optional)* MetaMask browser extension for interactive Web3 testing
+- *(Optional)* NVIDIA CUDA GPU for faster `RealESRGAN_x4plus` 4x inference (CPU fallback runs automatically when CUDA is unavailable)
 
-Contoh berkas uji aman publik (CC0 & PNG sintetis) sudah tersedia di folder **`examples/`**:
-- `examples/sample_building_cc0.jpg` (`CC0 / Kaggle Open Data`)
-- `examples/sample_landscape_cc0.jpg` (`CC0 / Kaggle Open Data`)
-- `examples/sample_synthetic.png` (PNG sintetis `128×128`, `CC0 1.0`)
+---
 
-Untuk membuat citra PNG sintetis baru secara instan dengan satu baris perintah:
-```powershell
-python -c "from PIL import Image; Image.new('RGB', (128, 128), (110, 145, 180)).save('sample_test.png'); print('Created sample_test.png')"
+## 2. Clone Repository
+
+```bash
+git clone https://github.com/WannnXVZ/SunnyRest.git
+cd SunnyRest
+git checkout v1.0.0
 ```
 
 ---
 
-## 1. Setup Lingkungan & Dependensi (Sekali Saja)
+## 3. Smart Contract Setup & Local Hardhat Node (`contracts/`)
 
-### 1.1 Backend Python & Bobot Model AI
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1        # Linux/macOS: source .venv/bin/activate
-pip install -r backend/requirements.txt
-```
-
-File bobot `.pth` tidak dilacak di Git (`.gitignore`). Siapkan bobot di `backend/models/`:
-```powershell
-python backend/setup_models.py
-```
-- `setup_models.py` otomatis mengunduh **`RealESRGAN_x4plus.pth`** (`67,040,989` byte, SHA-256: `4fa0d38905f75ac06eb49a7951b426670021be3018265fd191d2125df9d682f1`) dari rilis resmi `xinntao/Real-ESRGAN`.
-- Untuk menghasilkan bobot klasifikasi **`finetuned_model_3class.pth`** dan **`best_model_3class.pth`** secara lokal dari dataset berlisensi `backend/ml/data/` (yang sudah bebas DIV2K):
-  ```powershell
-  cd backend
-  python ml/train_cnn.py
-  cd ..
-  ```
-
-### 1.2 Smart Contract & Frontend
-```powershell
+```bash
 cd contracts
-npm ci
-cd ..\frontend
-npm ci
-cd ..
+npm install
+npx hardhat test
 ```
-*(Di Linux/macOS gunakan `cd ../frontend` dan `cd ..`.)*
 
----
+Expected result: **35 passing**.
 
-## 2. Reproduksi Seluruh Tes Otomatis (Cocok Angka Naskah)
+To start an isolated local EVM network (Chain ID `31337`) and deploy `ArsipFotoVersi.sol`:
 
-Seluruh pengujian otomatis berikut berjalan **100% luring / lokal** tanpa akun Pinata maupun jaringan eksternal:
-
-1. **Smart Contract (`contracts/` — target `35/35 passing`):**
-   ```powershell
-   cd contracts
-   npx hardhat test
-   cd ..
-   ```
-   *(Opsional untuk laporan cakupan: `npx hardhat coverage` -> target `100%` Stmts/Funcs/Lines, `98.39%` Branches).*
-
-2. **Backend API & Model (`backend/` — target `9/9 passed` & `3/3 passed`):**
-   ```powershell
-   cd backend
-   python -m pytest tests/test_api.py -v
-   python tests/test_models.py
-   cd ..
-   ```
-   *(Catatan: `tests/test_models.py` membutuhkan file `.pth` pada `backend/models/` dari Langkah 1.1; `tests/test_api.py` lulus tanpa kredensial Pinata/Sepolia karena menguji mock & kontrak API langsung).*
-
-3. **Frontend (`frontend/` — target `7/7 passed` + build):**
-   ```powershell
-   cd frontend
-   npm test
-   npm run build
-   cd ..
-   ```
-
----
-
-## 3. Skenario A — Uji Layanan AI 100% Lokal (Tanpa Blockchain & Tanpa Pinata)
-
-Gunakan skenario ini untuk memverifikasi endpoint `/health`, klasifikasi `/predict`, dan *super-resolution* `/enhance` secara lokal.
-
-### Terminal 1 — Jalankan FastAPI Backend
-Pastikan verifikasi pembayaran on-chain dimatikan (`VERIFY_ONCHAIN_PAYMENT=false`):
-```powershell
-cd backend
-$env:VERIFY_ONCHAIN_PAYMENT="false"
-uvicorn app.main:app --host 127.0.0.1 --port 8000
-```
-*(Linux/macOS: `VERIFY_ONCHAIN_PAYMENT=false uvicorn app.main:app --host 127.0.0.1 --port 8000`)*
-
-> **Alternatif Tanpa Bobot `.pth`:** Jika hanya ingin menguji skema API & integrasi ringan tanpa mengunduh/melatih `.pth`, jalankan server simulasi:
-> `uvicorn dev.mock_ai:app --host 127.0.0.1 --port 8000` (di dalam folder `backend/`).
-
-### Terminal 2 — Uji Endpoint dengan Berkas Contoh CC0 & Sintetis
-Dari root repositori `SunnyRest/`:
-
-1. **Cek Kesiapan (`/health`):**
-   ```powershell
-   curl.exe -s http://127.0.0.1:8000/health
-   ```
-   Ekspektasi: `{"status":"ok","model_loaded":true,"classifier_loaded":true,"sr_loaded":true,...}`.
-
-2. **Uji Klasifikasi Adegan (`POST /predict`) dengan Sampel CC0:**
-   ```powershell
-   curl.exe -s -X POST http://127.0.0.1:8000/predict -F "file=@examples/sample_building_cc0.jpg"
-   ```
-   Ekspektasi: JSON `{"label":"bangunan","confidence":...,"scores":{...},"model_version":...}`.
-
-3. **Uji Restorasi 4× (`POST /enhance`) dengan Citra Sintetis (`CC0 1.0`):**
-   ```powershell
-   curl.exe -D - -X POST http://127.0.0.1:8000/enhance -F "file=@examples/sample_synthetic.png" -F "scale=4" -o restored_synthetic_x4.png
-   ```
-   Ekspektasi: HTTP `200 OK`, `Content-Type: image/png`, header `X-Method`, `X-Scale: 4`, dan berkas keluaran `restored_synthetic_x4.png` berdimensi `512×512`.
-
-4. **Verifikasi Non-Destruktif (Hash SHA-256 Terpisah):**
-   ```powershell
-   Get-FileHash examples/sample_synthetic.png, restored_synthetic_x4.png -Algorithm SHA256
-   ```
-
----
-
-## 4. Skenario B — Menjalankan Aplikasi Full-Stack 100% Lokal (Hardhat `31337`)
-
-Skenario ini menjalankan UI Web + Backend AI + Smart Contract `ArsipFotoVersi.sol` di jaringan lokal Hardhat (`chainId: 31337`) **tanpa** jaringan Sepolia maupun akun tim.
-
-1. **Terminal 1 — Jalankan Node Hardhat Lokal:**
-   ```powershell
+1. **Terminal 1 — Start local Hardhat node:**
+   ```bash
    cd contracts
    npx hardhat node
    ```
-   Simpan output RPC (`http://127.0.0.1:8545`) dan gunakan akun uji Hardhat **#0** (Kurator/Deployer) serta **#1** (Pemohon) — **hanya untuk pengujian lokal, jangan pernah isi aset nyata ke kunci privat Hardhat**.
-
-2. **Terminal 2 — Deploy Kontrak ke Node Lokal:**
-   ```powershell
+2. **Terminal 2 — Deploy contract locally and save manifest:**
+   ```bash
    cd contracts
-   npm run deploy:local
+   npx hardhat run scripts/deploy.ts --network localhost
    ```
-   Catat alamat kontrak yang tercetak (default bersih: `0x5FbDB2315678afecb367f032d93F642f64180aa3`, tersimpan juga di `contracts/deployments/localhost.json`).
+   This deploys `ArsipFotoVersi` (default first deterministic address `0x5FbDB2315678afecb367f032d93F642f64180aa3`) and updates `contracts/deployments/localhost.json`.
 
-3. **Terminal 3 *(Opsional untuk Minting NFT di UI)* — Node IPFS Kubo Lokal:**
-   Karena aplikasi menolak menghasilkan CID palsu (`HTTP 503` bila IPFS tidak dikonfigurasi), jika peninjau ingin menguji tombol unggah/pinning IPFS di UI tanpa membuat akun Pinata, jalankan daemon IPFS Kubo lokal (`ipfs init` lalu `ipfs daemon` pada port default `5001`).
+---
 
-4. **Terminal 4 — Konfigurasi & Jalankan Backend Lokal:**
-   Salin `backend/.env.example` menjadi `backend/.env` dan sesuaikan untuk lingkungan lokal bersih:
-   ```env
-   CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
-   PINATA_JWT=
-   IPFS_API_URL=http://127.0.0.1:5001
-   IPFS_GATEWAY=http://127.0.0.1:8080/ipfs/
-   RPC_URL=http://127.0.0.1:8545
-   CONTRACT_ADDRESS=0x5FbDB2315678afecb367f032d93F642f64180aa3
-   VERIFY_ONCHAIN_PAYMENT=true
-   ```
-   *(Bila hanya mengetes UI klasifikasi/restorasi tanpa transaksi escrow kontrak lokal, setel `VERIFY_ONCHAIN_PAYMENT=false`.)* Lalu jalankan:
-   ```powershell
-   cd backend
-   uvicorn app.main:app --host 127.0.0.1 --port 8000
-   ```
+## 4. AI Backend & Model Weights (`backend/`)
 
-5. **Terminal 5 — Konfigurasi & Jalankan Frontend Lokal:**
-   Salin `frontend/.env.example` menjadi `frontend/.env` dan arahkan ke node lokal:
-   ```env
-   VITE_API_URL=http://127.0.0.1:8000
-   VITE_CHAIN_ID=31337
-   VITE_LOCAL_RPC_URL=http://127.0.0.1:8545
-   VITE_CONTRACT_ADDRESS_LOCAL=0x5FbDB2315678afecb367f032d93F642f64180aa3
-   VITE_SEPOLIA_RPC_URL=
-   VITE_CONTRACT_ADDRESS_SEPOLIA=
-   VITE_IPFS_GATEWAY=http://127.0.0.1:8080/ipfs/
-   ```
-   Jalankan:
-   ```powershell
-   cd frontend
-   npm run dev
-   ```
-   Buka `http://localhost:5173`, tambahkan jaringan kustom MetaMask (`RPC: http://127.0.0.1:8545`, `Chain ID: 31337`), lalu impor akun uji Hardhat #0 (Kurator) dan #1 (Pemohon) untuk mencoba alur pengajuan, biaya restorasi `0.01 ETH`, persetujuan kurator, serta halaman verifikasi.
+### 4.1 Install Python Environment
+
+**Windows (PowerShell):**
+```powershell
+cd backend
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
+
+**Linux / macOS:**
+```bash
+cd backend
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+### 4.2 Download Pretrained Weights
+
+Run the cross-platform downloader script to fetch the `RealESRGAN_x4plus.pth` checkpoint (`67 MB`) and verify local model files with SHA-256:
+
+```bash
+python setup_models.py
+```
+
+*(Note: Classifier checkpoints `finetuned_model_3class.pth` and `best_model_3class.pth` are downloaded/stored inside `backend/models/` or loaded directly if present; `RealESRGAN_x4plus.pth` is fetched from official `xinntao/Real-ESRGAN` release `v0.1.0`.)*
+
+### 4.3 Configure Environment & Run Backend Tests
+
+```bash
+cp .env.example .env
+```
+
+Key environment variables in `backend/.env`:
+- `PORT=8000`
+- `CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173`
+- `VERIFY_ONCHAIN_PAYMENT=false` *(set `false` when testing `/enhance` standalone via `curl`/Swagger without an active on-chain `requestId`; set `true` when paired with Hardhat/Sepolia transactions)*
+
+Run the automated backend verification suite:
+```bash
+pytest tests/test_api.py -v
+python tests/test_models.py
+```
+Expected results: **9 passed** (`test_api.py`) and **3/3 passed** (`test_models.py`).
+
+### 4.4 Start FastAPI Server & Smoke-Test with Synthetic Examples
+
+```bash
+uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+Verify with the provided synthetic `CC0 1.0` sample images in `examples/` (with `VERIFY_ONCHAIN_PAYMENT=false` for standalone smoke test):
+
+```bash
+# Health check
+curl http://127.0.0.1:8000/health
+
+# Scene classification
+curl -X POST "http://127.0.0.1:8000/predict" \
+  -F "file=@../examples/sample_synthetic_building.png"
+
+# 4x Super-Resolution
+curl -X POST "http://127.0.0.1:8000/enhance" \
+  -F "file=@../examples/sample_synthetic.png" \
+  --output restored_sample.png
+```
+
+---
+
+## 5. Frontend Web3 Portal (`frontend/`)
+
+```bash
+cd frontend
+npm install
+cp .env.example .env
+```
+
+Edit `frontend/.env` for local Hardhat execution:
+```env
+VITE_CONTRACT_ADDRESS_LOCAL=0x5FbDB2315678afecb367f032d93F642f64180aa3
+VITE_LOCAL_RPC_URL=http://127.0.0.1:8545
+VITE_AI_API_URL=http://127.0.0.1:8000
+```
+
+Run frontend unit tests and production build verification:
+```bash
+npm test
+npm run build
+```
+Expected result: **7 passed** (`vitest`) and clean Vite bundle in `frontend/dist/`.
+
+Start the development server:
+```bash
+npm run dev
+```
+Open `http://127.0.0.1:5173` in your browser. If Pinata credentials are omitted in `frontend/.env`, SunnyRest automatically uses local fallback mode so all upload, classification, restoration, and ERC-721 provenance flows remain testable locally.

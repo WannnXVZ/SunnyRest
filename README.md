@@ -1,256 +1,138 @@
-# SunnyRest — Sistem Arsip Foto & Restorasi Terpadu Berbasis AI & Blockchain
+# SunnyRest: AI-Assisted Photo Archive Versioning and On-Chain Integrity Platform
 
-**Proyek Terpadu AI & Blockchain** — Tema **P5: Arsip Foto dan Restorasi Terpadu**  
-**TIM 5A** | D4 Teknik Informatika Multimedia, Politeknik Negeri Samarinda  
-**Dosen Pembimbing:** M. Farman Andrijasa, S.Kom., M.Kom.
-
-| Nama Anggota | Peran |
-| :--- | :--- |
-| Muhammad Arief Irawan | Koordinator & Frontend |
-| Hanafi Purnama Yudi | AI & Pengolahan Data |
-| Haikal Alie Rhanditya | Blockchain & Backend |
-
-> **Panduan Menjalankan di Mesin Bersih (100% Lokal):** Lihat **[HOW_TO_RUN.md](HOW_TO_RUN.md)** untuk langkah lengkap menjalankan aplikasi, uji AI lokal, node Hardhat `31337`, dan pengujian otomatis tanpa memerlukan akun Pinata maupun jaringan Sepolia milik tim.  
-> **Panduan Testnet Sepolia & Pinata:** Lihat **[SEPOLIA_PINATA_GUIDE.md](SEPOLIA_PINATA_GUIDE.md)** untuk menjalankan aplikasi pada Ethereum Sepolia (`11155111`) menggunakan `PINATA_JWT`.  
-> **Atribusi & Lisensi Per Berkas:** Lihat **[ATTRIBUTION.md](ATTRIBUTION.md)** untuk catatan lengkap pencipta, judul, URL sumber, dan lisensi setiap berkas citra pada dataset.
+**SunnyRest** is an open-source archival preservation platform that combines **deep learning photo analysis and restoration** with **Ethereum ERC-721 version provenance** and **IPFS content-addressed storage**. Designed for historical and cultural photo collections, SunnyRest enables archivists and applicants to record immutable version trees (`parentId`) linking original digitized photographs to restored derivatives while preventing duplicate registrations via on-chain SHA-256 hash verification.
 
 ---
 
-## 1. Ringkasan Proyek
+## Key Capabilities
 
-**SunnyRest** adalah aplikasi arsip foto dan restorasi terpadu yang menggabungkan kecerdasan buatan (**EfficientNet-B0** untuk klasifikasi adegan 3 kelas dan **Real-ESRGAN x4plus** untuk *super-resolution* 4×) dengan pencatatan provenance pada smart contract Ethereum **ERC-721** (`ArsipFotoVersi.sol`) dan penyimpanan konten terdesentralisasi berbasis **IPFS** (`Pinata` / node lokal `Kubo`).
-
-Setiap berkas asli dan hasil restorasi tidak saling menimpa: versi turunan/restorasi diterbitkan sebagai token terpisah yang terhubung ke `parentId` induknya, dilindungi pemeriksaan duplikasi hash SHA-256 on-chain (`hashTerpakai`), mekanisme biaya escrow restorasi `0.01 ETH`, serta kontrol akses kurator (`CURATOR_ROLE`).
-
-> **Disclaimer Akademik & Ilmiah:** Label klasifikasi AI bersifat rekomendasi (*advisory*) dan tetap memerlukan verifikasi kurator manusia. Keluaran *super-resolution* (`Real-ESRGAN x4plus`) merupakan alat bantu peningkatan visual dan **bukan** rekonstruksi fakta historis. Pencatatan token ERC-721, hash SHA-256, dan CID IPFS membuktikan integritas serta kronologi digital berkas, bukan pengesahan hak cipta secara hukum.
-
----
-
-## 2. Fitur Utama & Arsitektur 3 Peran
-
-### Fitur Utama
-- **Klasifikasi Adegan AI (`EfficientNet-B0`):** Mengklasifikasikan foto arsip ke dalam 3 kategori (`bangunan`, `lanskap`, `orang`), dievaluasi terhadap baseline klasik **SVM (`RBF`, `C=10`)** dan **KNN (`k=5`)**.
-- **Restorasi Super-Resolution (`Real-ESRGAN x4plus`):** Menghasilkan versi peningkatan resolusi 4× (format PNG terpisah tanpa menimpa berkas sumber) dengan evaluasi pembanding **Bicubic** melalui `backend/ml/sr_eval.py`.
-- **Smart Contract Provenance (`ArsipFotoVersi.sol`):** Standar `ERC721` + `ERC721URIStorage` + `AccessControl` + `ReentrancyGuard` untuk silsilah `parentId`, pencegahan duplikasi berkas via `hashTerpakai` (SHA-256), `CURATOR_ROLE`, dan escrow biaya restorasi `0.01 ETH`.
-- **Penyimpanan Terdesentralisasi & Manajemen Pengajuan:** Pinning berkas media dan metadata JSON ke IPFS (`PINATA_JWT` atau node Kubo lokal `IPFS_API_URL`) disertai sinkronisasi status pengajuan pada backend FastAPI (`/submissions`).
-- **Verifikasi Publik Ganda & Privasi Receipt:** Halaman `VerificationPage` mendukung verifikasi arsip berdasarkan pencarian lokal, `Token ID` on-chain, hash **SHA-256** (`hashTerpakai`), maupun **Transaction Hash** (`getTransactionReceipt` melalui `fetchTransactionReceiptOnChain`), sementara riwayat transaksi pribadi (`TransactionReceiptHistory`) tetap privat bagi pemilik/pemohon.
-
-### Arsitektur 3 Peran Pengguna
-| Peran | Halaman / Modul Utama | Kapabilitas & Batasan |
-| :--- | :--- | :--- |
-| **1. Pengunjung Publik** | `PublicPortalPage`, `PublicArchiveModal`, `ArchiveGalleryPage`, `ArchiveDetailPage`, `VerificationPage` | Menjelajahi arsip yang telah terbit dan memverifikasi integritas berkas (`SHA-256` / `Token ID` / `Transaction Hash`) tanpa melihat riwayat transaksi privat pemohon lain. |
-| **2. Pemohon / Kontributor** | `ContributorOverviewPage`, `ContributorDashboardPage`, `UploadPage`, `RestorationPage`, `VerificationPage`, `SettingsPage` | Mengunggah foto, menjalankan klasifikasi & restorasi AI, melakukan pinning IPFS, mengirim pengajuan restorasi beserta escrow `0.01 ETH`, serta melihat bukti transaksi pribadinya. |
-| **3. Kurator / Admin** | `OverviewPage`, `CuratorReviewPage` | Meninjau pengajuan masuk dengan otoritas `CURATOR_ROLE` dan mengeksekusi transaksi minting on-chain (versi asli maupun versi turunan/restorasi) melalui MetaMask. |
-
-### Diagram Alur Sistem
-
-```text
-+-------------------------------------------------------------------------+
-|                    FRONTEND (React 18 + Vite + Tailwind + Zustand)      |
-|  Public Portal & Verification | Contributor Dashboard | Curator Review  |
-+-------------------+---------------------------------+-------------------+
-                    | REST (VITE_API_URL)             | MetaMask + Ethers.js v6
-                    v                                 v
-+---------------------------------------+   +-----------------------------+
-|        BACKEND API (FastAPI)          |   |   BLOCKCHAIN (EVM)          |
-|  - /predict   -> EfficientNet-B0      |   |   ArsipFotoVersi.sol        |
-|  - /enhance   -> Real-ESRGAN x4plus   |   |   - ERC-721 + parentId      |
-|  - /ipfs/*    -> Pinata / Kubo Lokal  |   |   - hashTerpakai (SHA-256)  |
-|  - /submissions & /storage/files/*    |   |   - CURATOR_ROLE & 0.01 ETH |
-|  - onchain.py -> Verifikasi Tx Escrow |   |   - Hardhat Local / Sepolia |
-+-------------------+-------------------+   +--------------+--------------+
-                    |                                      ^
-                    v                                      |
-          +-------------------+                            |
-          |  IPFS (Kubo/Pinata)| --- tokenURI (CID JSON) --+
-          +-------------------+
-```
+1. **AI Scene Classification (`EfficientNet-B0`)**: Classifies archival photographs into 3 archival categories (`bangunan` / building, `lanskap` / landscape, `orang` / person) and exposes confidence scores via FastAPI (`POST /predict`).
+2. **4x Neural Super-Resolution (`RealESRGAN_x4plus`)**: Upscales degraded images 4x on GPU (CUDA) or CPU (`POST /enhance`), returning binary PNG output alongside SHA-256 and timing metadata headers, with optional on-chain restoration payment verification (`VERIFY_ONCHAIN_PAYMENT`).
+3. **ERC-721 Version Provenance (`ArsipFotoVersi.sol`)**:
+   - Registers root photographs (`parentId = 0`) and restored derivative tokens (`parentId > 0`) as immutable ERC-721 tokens (`ERC721URIStorage` + OpenZeppelin `AccessControl`).
+   - Enforces duplicate prevention on `fileHash` (`bytes32`), stores IPFS `cid` and SHA-256 checksum per version, emits audit events, and handles curator-gated minting (`CURATOR_ROLE`).
+   - Supports on-chain restoration fee requests (`ajukanRestorasi`, `0.01 ETH`) with excess refund and owner withdrawal protected by `ReentrancyGuard`.
+4. **Web3 Archive Portal (`React` + `TypeScript`)**: Wallet connection (`ethers` v6 + MetaMask), Sepolia/Hardhat network synchronization, restoration fee submission, curator publishing, IPFS metadata pinning via Pinata (plus local JSON/preview fallback), and public verification portal.
 
 ---
 
-## 3. Hak Distribusi & Pemisahan Lisensi Per Jenis Aset
-
-Untuk kejelasan legal dan reproduksibilitas pengarsipan rilis (GitHub/Zenodo), lisensi dipisahkan per kategori aset:
-
-| Kategori Aset | Lokasi / Berkas | Lisensi | Keterangan |
-| :--- | :--- | :--- | :--- |
-| **Kode Sumber** | `frontend/`, `backend/`, `contracts/` | **MIT License** | Lihat [LICENSE](LICENSE). |
-| **Bobot Pre-Trained SR** | `backend/models/RealESRGAN_x4plus.pth` | **BSD-3-Clause** | Checkpoint hulu resmi dari [`xinntao/Real-ESRGAN` (`v0.1.0`)](https://github.com/xinntao/Real-ESRGAN). Tidak ikut dilacak di Git. |
-| **Bobot Classifier Terlatih** | `backend/models/finetuned_model_3class.pth`, `best_model_3class.pth` | **MIT License** *(berbasis Torchvision `EfficientNet-B0`, BSD-3-Clause)* | Dilatih oleh tim SunnyRest; atribusi sumber dataset tetap dipertahankan. Tidak ikut dilacak di Git. |
-| **Dokumentasi & Log Evaluasi** | `README.md`, `HOW_TO_RUN.md`, `ATTRIBUTION.md`, `backend/dokumentasi/`, `backend/experiments/` | **CC BY 4.0** | Bebas dibagikan dan diadaptasi dengan mencantumkan atribusi. |
-| **Contoh Uji Panduan** | `examples/` (`sample_building_cc0.jpg`, `sample_landscape_cc0.jpg`, `sample_synthetic.png`) | **CC0 1.0 / Kaggle Open Data** | Sampel aman publik untuk demo & uji cepat lokal. |
-| **Dataset Manifest & Citra** | `backend/ml/data/manifest.csv`, `backend/ml/data/` | **Sesuai Lisensi Sumber** | Detail atribusi per berkas tersedia di [ATTRIBUTION.md](ATTRIBUTION.md). **Citra DIV2K (lisensi riset nonkomersial) telah dikeluarkan** dari repositori rilis. |
-
----
-
-## 4. Tech Stack & Versi Terkunci
-
-| Lapisan | Teknologi & Versi Terverifikasi |
-| :--- | :--- |
-| **Runtime & Package Manager** | Node.js `v26.13.0`, npm `11.20.0`, Python `3.11.9` |
-| **Frontend** | React `18.3.1`, TypeScript `5.7.3`, Vite `6.2.0`, Tailwind CSS `3.4.17`, Zustand `5.0.3`, Ethers.js `6.13.5`, Vitest `3.2.7` (`^3.0.9`) |
-| **Backend & AI** | FastAPI, Uvicorn, PyTorch (`EfficientNet-B0`, `Real-ESRGAN x4plus`), scikit-learn (`SVM`, `KNN`), `pytest` |
-| **Blockchain & Contract** | Solidity `0.8.24` (EVM `cancun`, optimizer `200` runs), Hardhat `2.29.2` (`^2.22.10`), OpenZeppelin Contracts `^5.0.2` |
-| **Decentralized Storage** | Node IPFS Kubo lokal (`IPFS_API_URL`) atau Pinata Cloud API (`PINATA_JWT`) |
-
----
-
-## 5. Struktur Direktori Aktual
+## Repository Structure
 
 ```text
 SunnyRest/
-├── .env.example                       # Referensi gabungan variabel environment root
-├── ATTRIBUTION.md                     # Atribusi lengkap per berkas (Wikimedia Commons & COCO)
-├── HOW_TO_RUN.md                      # Panduan menjalankan 100% lokal dari mesin bersih
-├── SEPOLIA_PINATA_GUIDE.md            # Panduan menjalankan di Ethereum Sepolia & Pinata
-├── LICENSE                            # Lisensi MIT proyek
-├── README.md                          # Dokumentasi utama proyek
-├── examples/                          # Contoh uji aman publik (CC0 & PNG sintetis)
-│   ├── README.md
-│   ├── sample_building_cc0.jpg
-│   ├── sample_landscape_cc0.jpg
-│   └── sample_synthetic.png
-├── backend/
-│   ├── .env.example                   # Template environment backend (CORS, IPFS, On-chain)
-│   ├── README.md                      # Catatan teknis backend & ML
-│   ├── requirements.txt               # Dependensi Python backend & inferensi AI
-│   ├── setup_models.py                # Utilitas cek/ekstrak/unduh bobot .pth
-│   ├── app/
-│   │   ├── main.py                    # Entrypoint FastAPI & 10 endpoint REST
-│   │   ├── config.py                  # Konfigurasi environment backend
-│   │   ├── schemas.py                 # Skema Pydantic request/response
-│   │   ├── ipfs.py                    # Klien pinning file & JSON ke Pinata/Kubo lokal
-│   │   ├── submissions.py             # Persistensi & lifecycle pengajuan arsip
-│   │   ├── onchain.py                 # Verifikasi pembayaran escrow on-chain
-│   │   └── inference/
-│   │       ├── classifier.py          # Loader & inferensi EfficientNet-B0 (3 kelas)
-│   │       └── enhancer.py            # Loader & inferensi Real-ESRGAN x4plus
-│   ├── dev/
-│   │   └── mock_ai.py                 # Server simulasi AI untuk pengembangan/uji ringan
-│   ├── ml/
-│   │   ├── preprocess.py              # Pra-pemrosesan citra dataset
-│   │   ├── features.py                # Ekstraksi fitur RGB histogram + GLCM
-│   │   ├── split_manifest.py          # Pembagian dataset via GroupShuffleSplit
-│   │   ├── train_baseline.py          # Pelatihan baseline SVM & KNN
-│   │   ├── train_cnn.py               # Pelatihan / fine-tuning EfficientNet-B0
-│   │   ├── evaluate.py                # Evaluasi akurasi & Macro-F1 di data uji
-│   │   ├── sr_eval.py                 # Benchmark PSNR & SSIM (Real-ESRGAN vs Bicubic; butuh unduh manual DIV2K)
-│   │   └── data/                      # manifest.csv (dengan kolom atribusi) & citra dataset (DIV2K dikeluarkan)
-│   ├── models/                        # Direktori target penyimpanan file bobot .pth (tidak dilacak Git)
-│   ├── experiments/                   # Artefak & log JSON hasil eksperimen model
-│   └── tests/
-│       ├── test_api.py                # 9 pengujian endpoint FastAPI & submissions
-│       └── test_models.py             # 3 pengujian pemuatan & inferensi model AI
-├── contracts/
-│   ├── .env.example                   # Template environment Hardhat & deployer
-│   ├── contracts/
-│   │   └── ArsipFotoVersi.sol         # Smart contract ERC-721 arsip & restorasi
-│   ├── deployments/
-│   │   ├── ArsipFotoVersiABI.json     # ABI hasil kompilasi untuk sinkronisasi
-│   │   ├── localhost.json             # Rekaman alamat kontrak jaringan lokal (31337)
-│   │   └── sepolia.json               # Rekaman alamat kontrak Sepolia (11155111)
-│   ├── scripts/
-│   │   ├── deploy.ts                  # Skrip deployment & penyimpanan metadata jaringan
-│   │   ├── export-abi.ts              # Ekspor ABI ke deployments & frontend
-│   │   └── capture-local-receipts.ts  # Pengambilan bukti transaksi node lokal
-│   └── test/
-│       ├── penerbitan.test.ts         # Uji minting asli, peran kurator & anti-duplikat
-│       ├── relasi-versi.test.ts       # Uji silsilah parentId & token turunan
-│       ├── transfer.test.ts           # Uji transfer kepemilikan ERC-721
-│       ├── event-state.test.ts        # Uji emisi event & konsistensi state
-│       └── biaya-restorasi.test.ts    # Uji alur permintaan & escrow biaya 0.01 ETH
-└── frontend/
-    ├── .env.example                   # Template environment Vite & jaringan Ethers.js
-    └── src/
-        ├── abi/ArsipFotoVersi.json    # Salinan ABI smart contract untuk frontend
-        ├── config/networks.ts         # Konfigurasi chainId, RPC, & kontrak jaringan
-        ├── components/                # AppNavbar, FooterDisclaimer, PublicArchiveModal,
-        │                              # Sidebar, StatusBadge, TopHeader, TransactionReceiptHistory
-        ├── lib/                       # api.ts, contract.ts, hash.ts, ipfs.ts,
-        │                              # ownership.ts, receipts.ts, wallet.ts
-        ├── pages/                     # PublicPortalPage, WorkspaceLoginPage, OverviewPage,
-        │                              # ContributorOverviewPage, ContributorDashboardPage,
-        │                              # ArchiveGalleryPage, ArchiveDetailPage, UploadPage,
-        │                              # RestorationPage, CuratorReviewPage, VerificationPage, SettingsPage
-        ├── store/useArchiveStore.ts   # State management Zustand
-        ├── tests/contractAndHash.test.ts # 7 unit test Vitest (hash, contract helper & receipt)
-        └── types/index.ts             # Definisi tipe TypeScript aplikasi
+├── contracts/               # Solidity smart contracts (ArsipFotoVersi.sol), Hardhat tests, deployment manifests
+├── backend/                 # FastAPI inference service, model setup script, ML training/evaluation scripts & JSON logs
+├── frontend/                # React 19 + TypeScript + Vite Web3 portal & Vitest suite
+├── examples/                # Pure programmatic synthetic PNG samples (CC0 1.0) + sample 4x SR output
+├── docs/                    # Architecture evidence logs & integration checklist
+├── README.md                # Project overview & reproduction summary
+├── HOW_TO_RUN.md            # Step-by-step installation & local offline execution guide
+├── SEPOLIA_PINATA_GUIDE.md  # Ethereum Sepolia + Pinata IPFS deployment & verification guide
+├── ATTRIBUTION.md           # Software, model weight, synthetic asset, and dataset source attributions
+├── RELEASE_NOTES.md         # Release notes for v1.0.0
+├── .zenodo.json             # Zenodo archive metadata
+└── LICENSE                  # MIT License
 ```
 
 ---
 
-## 6. Bobot Model AI & Checksum Terverifikasi
+## Prerequisites
 
-File biner `.pth` tidak disimpan di Git (`.gitignore`). Jalankan `python backend/setup_models.py` untuk mengecek status bobot dan mengunduh `RealESRGAN_x4plus.pth` dari rilis resmi, atau reproduksi bobot classifier melalui `python backend/ml/train_cnn.py`:
-
-| Nama File (`backend/models/`) | Ukuran (Byte) | SHA-256 Terverifikasi | Sumber |
-| :--- | :---: | :--- | :--- |
-| `finetuned_model_3class.pth` | `16,349,857` | `ddf7eadb330dba62790d587276fe94f8711294066c89f76bb359370fbde094be` | Latih lokal (`python backend/ml/train_cnn.py`) |
-| `best_model_3class.pth` | `16,347,771` | `fbaaeacde00f0910a93679f7be313d13df2b3ba815d65c3efc4626cfe55070db` | Latih lokal (`python backend/ml/train_cnn.py`) |
-| `RealESRGAN_x4plus.pth` | `67,040,989` | `4fa0d38905f75ac06eb49a7951b426670021be3018265fd191d2125df9d682f1` | [`xinntao/Real-ESRGAN` `v0.1.0`](https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.0/RealESRGAN_x4plus.pth) (`python backend/setup_models.py`) |
+- **Node.js `20+`** (required by Hardhat EDR runtime and Vite frontend)
+- **Python `3.11+`** (required by `pandas`, `scikit-learn`, and `scikit-image` dependencies in `backend/requirements.txt`)
+- **Git**
 
 ---
 
-## 7. Endpoint Backend FastAPI (`backend/app/main.py`)
+## Quick Start
 
-| Method & Path | Fungsi Utama |
-| :--- | :--- |
-| `GET /health` | Mengecek kesiapan server API & model (`classifier_loaded`, `sr_loaded`, `ipfs_configured`) |
-| `POST /predict` | Klasifikasi adegan foto ke 3 kelas (`bangunan`, `lanskap`, `orang`) |
-| `POST /enhance` | Restorasi super-resolution 4× PNG menggunakan `Real-ESRGAN x4plus` |
-| `POST /ipfs/pin-file` | Mengunggah & melakukan pinning berkas media ke IPFS (Pinata atau Kubo lokal) |
-| `POST /ipfs/pin-json` | Mengunggah & melakukan pinning metadata JSON ERC-721 ke IPFS |
-| `GET /submissions` | Mengambil daftar pengajuan arsip/restorasi |
-| `POST /submissions` | Membuat entri pengajuan baru beserta data integritas & status |
-| `POST /submissions/{sub_id}/upload-file` | Mengunggah lampiran berkas pada pengajuan tertentu |
-| `PATCH /submissions/{sub_id}` | Memperbarui status pengajuan (persetujuan kurator / hasil tx) |
-| `GET /storage/files/{filename}` | Menyajikan berkas lokal yang tersimpan sementara di backend |
+Follow the full clean-machine setup in [**`HOW_TO_RUN.md`**](HOW_TO_RUN.md):
+
+1. **Smart Contract & Tests (`contracts/`)**:
+   ```bash
+   cd contracts
+   npm install
+   npx hardhat test
+   ```
+2. **AI Backend & Model Weights (`backend/`)**:
+   ```bash
+   cd backend
+   python -m venv .venv
+   # Activate virtual environment, then:
+   pip install -r requirements.txt
+   python setup_models.py
+   ```
+   Copy `backend/.env.example` to `backend/.env` and start FastAPI:
+   ```bash
+   uvicorn app.main:app --host 127.0.0.1 --port 8000
+   ```
+3. **Frontend Portal (`frontend/`)**:
+   ```bash
+   cd frontend
+   npm install
+   cp .env.example .env
+   npm run dev
+   ```
+
+For public testnet deployment using **Ethereum Sepolia** and **Pinata IPFS**, see [**`SEPOLIA_PINATA_GUIDE.md`**](SEPOLIA_PINATA_GUIDE.md).
 
 ---
 
-## 8. Smart Contract & Alamat Deployment
+## Model Performance & Experimental Summary
 
-Smart contract **`ArsipFotoVersi.sol`** mewarisi `ERC721`, `ERC721URIStorage`, `AccessControl`, dan `ReentrancyGuard` dari OpenZeppelin `^5.0.2`, dikompilasi dengan **Solidity `0.8.24`** (`cancun`, optimizer `200` runs).
+All experimental logs are stored verbatim in `backend/experiments/`:
 
-| Jaringan | Chain ID | Alamat Kontrak | Metadata Terverifikasi |
-| :--- | :---: | :--- | :--- |
-| **Hardhat Localhost (Pengujian Bersih)** | `31337` | `0x5FbDB2315678afecb367f032d93F642f64180aa3` | Deployment default jaringan lokal (`contracts/deployments/localhost.json`) |
-| **Ethereum Sepolia Testnet (Snapshot Tim)** | `11155111` | `0x58110f522aF2C7EE7df7d4bA9e4bd9dE693915d3` | Deployer: `0xe8C5AbA3b6c695a882D9e7CeBaaB3E691178b2f8` \| Deployed: `2026-11-24T02:52:59.921Z` (`contracts/deployments/sepolia.json`) |
+### 1. Scene Classification (48 Test Images across 3 Classes)
 
-ABI kontrak diekspor melalui `contracts/scripts/export-abi.ts` ke `contracts/deployments/ArsipFotoVersiABI.json` dan `frontend/src/abi/ArsipFotoVersi.json`.
+| Model | Accuracy | Macro-F1 | Notes |
+| :--- | :---: | :---: | :--- |
+| `KNN (k=5)` (HSV + GLCM features) | 0.4792 (47.92%) | 0.4517 | Classical baseline (`baseline_results.json`) |
+| `SVM (RBF, C=10)` (HSV + GLCM features) | 0.5000 (50.00%) | 0.5016 | Classical baseline (`baseline_results.json`) |
+| `EfficientNet-B0` (Frozen backbone) | 0.9792 (97.92%) | 0.9804 | 1 error (`kitlv_bangunan_03.jpg`) (`cnn_frozen_eval_results.json`) |
+| `EfficientNet-B0` (Fine-tuned) | **0.9792 (97.92%)** | **0.9804** | Selected checkpoint (`finetuned_model_3class.pth`) |
+
+### 2. Super-Resolution Benchmark (`sr_eval_results.json`)
+
+Evaluated on 2 DIV2K validation images (`0003.png` `510x339 -> 2040x1356`, `0006.png` `339x510 -> 1356x2040`; external DIV2K files are excluded from release archives):
+
+| Image | Method | PSNR (dB) | SSIM | Inference Time (s) |
+| :--- | :--- | :---: | :---: | :---: |
+| `0003.png` | Bicubic 4x | 23.30 | 0.9474 | 0.0011 |
+| `0003.png` | `RealESRGAN_x4plus` | 21.69 | 0.9351 | 1.9885 |
+| `0006.png` | Bicubic 4x | 30.79 | 0.9875 | 0.0005 |
+| `0006.png` | `RealESRGAN_x4plus` | 28.93 | 0.9856 | 2.0955 |
+
+*(GAN-based perceptual sharpening prioritizes edge detail and visual crispness over pixel-wise L2 smoothness, explaining lower PSNR/SSIM relative to Bicubic interpolation.)*
 
 ---
 
-## 9. Hasil Pengujian Otomatis & Evaluasi Model Terverifikasi
+## Automated Verification Suite
 
-### A. Ringkasan Pengujian Otomatis (Cocok Naskah)
+Verified cleanly on release `v1.0.0`:
 
-| Modul | Perintah Uji | Hasil Terverifikasi | Cakupan |
-| :--- | :--- | :---: | :--- |
-| **Smart Contract (`contracts/`)** | `npx hardhat test` | **35/35 passing** | 5 berkas uji (`penerbitan`, `relasi-versi`, `transfer`, `event-state`, `biaya-restorasi`); coverage: `100%` Stmts/Funcs/Lines, `98.39%` Branches |
-| **Backend API (`backend/`)** | `python -m pytest tests/test_api.py -v` | **9/9 passed** | `/health`, `/predict` (400/200), `/enhance` PNG & skala, `503` gagal layanan, gerbang pembayaran on-chain (`402`/`403`/`200`), mode degraded tanpa model, CORS/ABI decode, proxy IPFS (Pinata/Kubo/`503`), persistensi & hash `/submissions` |
-| **Backend Model (`backend/`)** | `python tests/test_models.py` | **3/3 passed** | Pemuatan `EfficientNet-B0`, arsitektur `RealESRGAN x4plus`, dan `/health` |
-| **Frontend (`frontend/`)** | `npm test && npm run build` | **7/7 passed** | `contractAndHash.test.ts` (utilitas hash, parser custom error Solidity, jaringan, kepemilikan & receipt) + `tsc && vite build` |
+| Component | Command | Result |
+| :--- | :--- | :--- |
+| **Smart Contract** | `cd contracts && npx hardhat test` | **35 passing** |
+| **Backend API** | `cd backend && pytest tests/test_api.py -v` | **9 passed** |
+| **Backend Models** | `cd backend && python tests/test_models.py` | **3/3 passed** |
+| **Frontend Unit & Build** | `cd frontend && npm test && npm run build` | **7 passed** (`vitest`) + clean Vite build |
 
-### B. Evaluasi Model AI (`backend/ml/`)
-- **Dataset:** `345` foto berlisensi (`200` Intel CC0, `100` COCO Person, `45` Wikimedia Commons/KITLV) dibagi dengan `GroupShuffleSplit` anti-kebocoran menjadi **251 train / 46 val / 48 test** (`21 bangunan`, `14 lanskap`, `13 orang`).
-- **Klasifikasi Adegan (48 sampel uji independen):**
+---
 
-| Model | Fitur / Metode | Accuracy (Test) | Macro-F1 | Catatan Terverifikasi |
-| :--- | :--- | :---: | :---: | :--- |
-| **EfficientNet-B0 (Fine-Tuned)** | Transfer Learning (`finetuned_model_3class.pth`) | **97.92%** | **0.9804** | 47/48 benar; 1 error: `kitlv_bangunan_03.jpg` (`bangunan` → `lanskap`, conf. 41.44%) |
-| **EfficientNet-B0 (Frozen)** | Transfer Learning (`best_model_3class.pth`) | **97.92%** | **0.9804** | Akurasi uji setara |
-| **SVM (`RBF`, `C=10`)** | Histogram RGB + GLCM (111 fitur) | 50.00% | 0.5016 | Baseline klasik |
-| **KNN (`k=5`)** | Histogram RGB + GLCM (111 fitur) | 47.92% | 0.4517 | Baseline klasik |
+## Licensing & Attribution
 
-- **Benchmark Super-Resolution (`backend/experiments/sr_eval_results.json`):**
+- **Source Code**: [MIT License](LICENSE)
+- **Documentation & Experimental Reports**: CC BY 4.0
+- **`RealESRGAN_x4plus.pth` Weights**: BSD-3-Clause (`xinntao/Real-ESRGAN`, downloaded via `setup_models.py`)
+- **`examples/` Synthetic PNGs**: CC0 1.0
+- **Third-Party Dataset Redistribution**: Raw third-party dataset binaries (`intel_image`, `arsip_commons`, `coco_person`, `DIV2K`) are excluded from `v1.0.0` source/Zenodo packages; full source URLs, creators, and license metadata remain documented in [`ATTRIBUTION.md`](ATTRIBUTION.md) and [`backend/ml/data/README.md`](backend/ml/data/README.md).
 
-| Citra Uji | Resolusi LR → HR | Bicubic PSNR (dB) | Real-ESRGAN PSNR (dB) | Bicubic SSIM | Real-ESRGAN SSIM |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| `0003.png` | `510×339 → 2040×1356` | **23.30** | 21.69 | **0.9474** | 0.9351 |
-| `0006.png` | `339×510 → 1356×2040` | **30.79** | 28.93 | **0.9875** | 0.9856 |
+---
 
-### C. Keterbatasan Eksperimental
-1. **Benchmark SR terbatas 2 citra:** Evaluasi kuantitatif *super-resolution* (`sr_eval_results.json`) hanya dilakukan pada **2 citra** (`0003.png` dan `0006.png`), belum cukup untuk generalisasi statistik luas pada arsip bersejarah terdegradasi. *(Citra DIV2K asal benchmark tersebut tidak ikut didistribusikan pada repositori rilis ini).*
-2. **Bicubic unggul pada PSNR/SSIM piksel:** Pada kedua citra uji tersebut, Bicubic mencatat PSNR dan SSIM lebih tinggi dibanding Real-ESRGAN x4plus akibat *perception-distortion trade-off* (SR berbasis GAN mengutamakan ketajaman tekstur persepsi daripada minimisasi galat MSE per piksel).
-3. **Belum ada uji pengguna subjek manusia (*user study*):** Evaluasi kegunaan (*usability*) skala besar dengan partisipan manusia belum dilaksanakan.
+## Authors
+
+- **Muhammad Arief Irawan** — Smart Contract, Web3 Frontend & System Architecture
+- **Hanafi Purnama Yudi** — AI Classification & Super-Resolution Modules (`EfficientNet-B0`, `Real-ESRGAN`)
+- **Haikal Alie Rhanditya** — Blockchain Integration, Testing & Documentation
+
+Informatics Engineering, Politeknik Negeri Samarinda (2026).

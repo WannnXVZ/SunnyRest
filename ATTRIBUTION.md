@@ -1,35 +1,37 @@
-# Atribusi Dataset, Bobot Model & Aset — SunnyRest
+# Dataset, Model Weights & Asset Attribution — SunnyRest
 
-Dokumen ini menyediakan atribusi **per berkas** untuk seluruh citra berlisensi Creative Commons serta ringkasan lisensi komponen dalam repositori **SunnyRest**.
+This document provides **per-file attribution** for all curated Creative Commons images referenced during model development, alongside license summaries for software components, pretrained AI weights, and synthetic sample assets in **SunnyRest (`v1.0.0`)**.
 
-> **Catatan Cakupan Distribusi & Sumber Metadata:**
-> 1. **DIV2K (`Non-Commercial Research`):** Seluruh `22` berkas citra DIV2K (`backend/ml/data/restorasi/`) tidak didistribusikan pada repositori rilis ini. Contoh uji panduan di `examples/` hanya menggunakan citra berlisensi **CC0** (`Intel Image Classification`) dan **PNG sintetis**.
-> 2. **Wikimedia Commons (`45` berkas):** Seluruh `40` berkas `CC BY 4.0`, `2` berkas `CC BY-SA 3.0`, dan `3` berkas `Public domain` terverifikasi langsung melalui Wikimedia Commons API beserta pencipta/koleksi, judul, URL sumber, dan tautan lisensi.
-> 3. **COCO Person (`31` berkas dari `naufalso/coco-2017-person-val` / COCO `val2017`):** Metadata resmi `captions_val2017.json` merinci lisensi hulu masing-masing berkas (`18 CC BY 2.0`, `9 CC BY-SA 2.0`, `4 CC BY-ND 2.0`; 69 berkas berlisensi Non-Commercial `CC BY-NC*` telah dihapus dari repositori).
+> **Release Distribution & Provenance Policy (`v1.0.0`):**
+> 1. **No Redistribution of Third-Party Dataset Binaries:** To respect upstream dataset terms, raw and split image binaries (`DIV2K`, `Intel Image Classification`, `Wikimedia Commons`, and `COCO Person`) are **excluded** from the `v1.0.0` GitHub source archive and Zenodo package (`git rm`). Only provenance manifests (`backend/ml/data/manifest.csv`, `ATTRIBUTION.md`), extracted feature tables (`features.csv`), and experimental JSON logs (`backend/experiments/`) are distributed.
+> 2. **DIV2K (`Non-Commercial Research`):** All `22` DIV2K images previously evaluated (`0003.png`, `0006.png`) are excluded from distribution.
+> 3. **Wikimedia Commons (`45` entries in manifest):** `40` `CC BY 4.0`, `2` `CC BY-SA 3.0`, and `3` `Public domain` entries verified via the Wikimedia Commons API with creator/collection, title, source URL, and license links below.
+> 4. **COCO Person (`31` entries in manifest from `naufalso/coco-2017-person-val` / COCO `val2017`):** Upstream `captions_val2017.json` metadata lists per-file licenses (`18 CC BY 2.0`, `9 CC BY-SA 2.0`, `4 CC BY-ND 2.0`; 69 Non-Commercial `CC BY-NC*` entries were removed earlier).
+> 5. **Bundled Example Assets (`examples/`):** Replaced exclusively with **programmatically generated synthetic PNGs (`CC0 1.0`)**.
 
 ---
 
-## 1. Lisensi Komponen Perangkat Lunak, Bobot AI & Dokumentasi
+## 1. Software Components, AI Model Weights & Documentation Licenses
 
-| Aset | Lokasi | Lisensi | Sumber / Keterangan |
+| Asset | Location | License | Source / Notes |
 | :--- | :--- | :--- | :--- |
-| **Kode Sumber (Frontend, Backend, Smart Contract)** | `frontend/`, `backend/`, `contracts/` | **MIT License** | Lihat berkas [LICENSE](LICENSE) (`Copyright (c) 2026 Muhammad Arief Irawan, Hanafi Purnama Yudi, Haikal Alie Rhanditya`) |
-| **Bobot Super-Resolution (`RealESRGAN_x4plus.pth`)** | `backend/models/` (diunduh lokal via `setup_models.py`) | **BSD-3-Clause License** | Rilis resmi [`xinntao/Real-ESRGAN` (`v0.1.0`)](https://github.com/xinntao/Real-ESRGAN) |
-| **Bobot Classifier (`EfficientNet-B0` fine-tuned & frozen)** | `backend/models/` (tidak dilacak di Git) | **MIT License** *(arsitektur dasar Torchvision BSD-3-Clause)* | Dilatih oleh tim SunnyRest pada dataset berlisensi |
-| **Dokumentasi & Log Evaluasi** | `README.md`, `HOW_TO_RUN.md`, `ATTRIBUTION.md`, `backend/experiments/`, `backend/dokumentasi/` | **CC BY 4.0** | https://creativecommons.org/licenses/by/4.0/ |
-| **Contoh Panduan (`examples/`)** | `examples/sample_building_cc0.jpg`, `examples/sample_landscape_cc0.jpg`, `examples/sample_synthetic.png` | **CC0 1.0 / Kaggle Open Data** | Bebas pakai untuk demonstrasi dan uji lokal |
+| **Source Code (Frontend, Backend, Smart Contracts)** | `frontend/`, `backend/`, `contracts/` | **MIT License** | See [`LICENSE`](LICENSE) (`Copyright (c) 2026 Muhammad Arief Irawan, Hanafi Purnama Yudi, Haikal Alie Rhanditya`) |
+| **Super-Resolution Weights (`RealESRGAN_x4plus.pth`)** | `backend/models/` (fetched locally via `setup_models.py`) | **BSD-3-Clause License** | Official release [`xinntao/Real-ESRGAN` (`v0.1.0`)](https://github.com/xinntao/Real-ESRGAN) |
+| **Classifier Checkpoints (`EfficientNet-B0` fine-tuned & frozen)** | `backend/models/` (not tracked in Git) | **MIT License** *(Torchvision architecture BSD-3-Clause)* | Trained by SunnyRest team on curated dataset split |
+| **Documentation & Evaluation Logs** | `README.md`, `HOW_TO_RUN.md`, `SEPOLIA_PINATA_GUIDE.md`, `ATTRIBUTION.md`, `RELEASE_NOTES.md`, `backend/experiments/` | **CC BY 4.0** | https://creativecommons.org/licenses/by/4.0/ |
+| **Synthetic Guide Samples (`examples/`)** | `examples/sample_synthetic*.png`, `examples/output_sr/sample_synthetic_sr.png` | **CC0 1.0** | Programmatic synthetic assets for offline testing and demos |
 
 ---
 
-## 2. Dataset Sumber Intel Image Classification (`200` berkas — CC0 / Kaggle Open Data)
+## 2. Source Reference: Intel Image Classification (`200` manifest entries — `other` / Kaggle Open Data, binaries not distributed)
 
-- **Path dalam repo:** `backend/ml/data/raw/intel_image/` dan salinannya pada `classification/{train,val,test}/{bangunan,lanskap}/intel_*.jpg` (`200` berkas).
-- **Sumber:** [`sfarrukhm/intel-image-classification`](https://huggingface.co/datasets/sfarrukhm/intel-image-classification) (asal dataset: Puneet Bansal / Intel Image Classification di Kaggle).
-- **Lisensi:** CC0 / Kaggle Open Data (`https://creativecommons.org/publicdomain/zero/1.0/`).
+- **Manifest origin path:** `backend/ml/data/raw/intel_image/` (`classification/{train,val,test}/{bangunan,lanskap}/intel_*.jpg`, `200` entries; binaries excluded from `v1.0.0`).
+- **Source:** [`sfarrukhm/intel-image-classification`](https://huggingface.co/datasets/sfarrukhm/intel-image-classification) (originally Puneet Bansal / Intel Image Classification on Kaggle).
+- **Upstream License:** `other` / Kaggle Open Data (binaries excluded from archive; re-download instructions in [`backend/ml/data/README.md`](backend/ml/data/README.md)).
 
 ---
 
-## 3. Atribusi Lengkap Per Berkas — Wikimedia Commons / KITLV (`45` berkas)
+## 3. Per-File Attribution Reference — Wikimedia Commons / KITLV (`45` entries, binaries not distributed)
 
 | No | Path (`backend/ml/data/...`) | Split | Kategori | Judul Berkas | Pencipta / Koleksi | Lisensi | Tautan Sumber & Lisensi |
 | :---: | :--- | :---: | :---: | :--- | :--- | :---: | :--- |

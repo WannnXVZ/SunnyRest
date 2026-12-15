@@ -13,8 +13,8 @@
 | Lapisan | Berkas Uji | Cakupan yang Sudah Terverifikasi | Hasil Aktual |
 |---|---|---|---|
 | Smart Contract | `contracts/test/penerbitan.test.ts`, `relasi-versi.test.ts`, `transfer.test.ts`, `event-state.test.ts`, `biaya-restorasi.test.ts` | 35 kasus (hak akses kurator, `parentId`, anti-duplikat hash, immutability versi lama, transfer, bayar `0,01 ETH`, refund, penarikan, reentrancy) | **35 passing** (Stmt 100%, Line 100%, Func 100%, Branch 98.39%) |
-| Backend AI & On-Chain Gate | `backend/tests/test_api.py`, `backend/tests/test_models.py` | Muat checkpoint `.pth` asli, `/health`, `/predict`, `/enhance` PNG + headers, `400` berkas rusak, `503` layanan gagal, `402/403` verifikasi `request_id` on-chain | **7 passed** (`pytest`) & **3/3 pass** (`test_models.py`) |
-| Frontend Web3 & Util | `frontend/src/tests/contractAndHash.test.ts` | Hash SHA-256 `bytes32`, truncate ID, parser custom error Solidity (`BiayaTidakTepat`, `ParentTidakTerdaftar`, `HashSudahTerpakai`), penolakan MetaMask `4001`, config jaringan | **4 passed** (`vitest`) |
+| Backend AI & On-Chain Gate | `backend/tests/test_api.py`, `backend/tests/test_models.py` | Muat checkpoint `.pth` asli, `/health`, `/predict`, `/enhance` PNG + headers, `400` berkas rusak, `503` layanan gagal, `402/403` verifikasi `request_id` on-chain | **9 passed** (`pytest`) & **3/3 pass** (`test_models.py`) |
+| Frontend Web3 & Util | `frontend/src/tests/contractAndHash.test.ts` | Hash SHA-256 `bytes32`, truncate ID, parser custom error Solidity (`BiayaTidakTepat`, `ParentTidakTerdaftar`, `HashSudahTerpakai`), penolakan MetaMask `4001`, config jaringan | **7 passed** (`vitest`) + `tsc && vite build` |
 
 ---
 

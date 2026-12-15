@@ -1,0 +1,42 @@
+{
+  "title": "SunnyRest: AI-Assisted Photo Archive Versioning and On-Chain Integrity Platform",
+  "description": "Open-source archival photo preservation platform combining EfficientNet-B0 scene classification, RealESRGAN_x4plus 4x super-resolution, IPFS content-addressed pinning, and Ethereum ERC-721 version lineage (parentId) with SHA-256 duplicate prevention (ArsipFotoVersi.sol). Bundled sample assets use pure programmatic CC0 1.0 synthetic PNGs; third-party training/evaluation image binaries are excluded from redistribution and documented with per-file attributions and re-download instructions.",
+  "upload_type": "software",
+  "version": "1.0.0",
+  "publication_date": "2026-12-15",
+  "access_right": "open",
+  "license": "MIT",
+  "language": "eng",
+  "creators": [
+    {
+      "name": "Irawan, Muhammad Arief",
+      "affiliation": "Politeknik Negeri Samarinda"
+    },
+    {
+      "name": "Yudi, Hanafi Purnama",
+      "affiliation": "Politeknik Negeri Samarinda"
+    },
+    {
+      "name": "Rhanditya, Haikal Alie",
+      "affiliation": "Politeknik Negeri Samarinda"
+    }
+  ],
+  "keywords": [
+    "cultural heritage preservation",
+    "photo restoration",
+    "version tracking",
+    "ERC-721",
+    "Ethereum Sepolia",
+    "IPFS",
+    "Real-ESRGAN",
+    "EfficientNet-B0",
+    "blockchain provenance"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/WannnXVZ/SunnyRest/tree/v1.0.0",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ]
+}
