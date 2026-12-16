@@ -72,6 +72,17 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
+### 4.1b (Optional) Use an NVIDIA GPU (CUDA) for PyTorch
+
+`pip install -r requirements.txt` installs the **CPU-only** PyTorch build on Windows, so classification and 4× super-resolution run on the CPU (`torch.cuda.is_available()` returns `False`). This is enough for every step in this guide. If you have an NVIDIA GPU and want faster inference, replace the CPU build after step 4.1 (with the virtual environment active):
+
+```powershell
+pip install torch==2.14.0 torchvision==0.29.0 --index-url https://download.pytorch.org/whl/cu126 --force-reinstall --no-deps
+python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
+```
+
+The check should print a version ending in `+cu126` and `True`. `cu126` (CUDA 12.6) is an example: choose the build that matches your driver (see `nvidia-smi` and https://pytorch.org/get-started/locally/). If this exact version is not available on the selected index, install the closest available `torch`/`torchvision` pair from that index. `requirements.txt` is not changed by this step, and the released software does not require a GPU.
+
 ### 4.2 Download Pretrained Weights
 
 Run the cross-platform downloader script to fetch the `RealESRGAN_x4plus.pth` checkpoint (`67 MB`) and verify local model files with SHA-256:
