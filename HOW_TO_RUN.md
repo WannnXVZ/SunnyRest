@@ -83,15 +83,25 @@ python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
 
 The check should print a version ending in `+cu126` and `True`. `cu126` (CUDA 12.6) is an example: choose the build that matches your driver (see `nvidia-smi` and https://pytorch.org/get-started/locally/). If this exact version is not available on the selected index, install the closest available `torch`/`torchvision` pair from that index. `requirements.txt` is not changed by this step, and the released software does not require a GPU.
 
-### 4.2 Download Pretrained Weights
+### 4.2 Model Weights: Super-Resolution vs. Scene Classification
 
-Run the cross-platform downloader script to fetch the `RealESRGAN_x4plus.pth` checkpoint (`67 MB`) and verify local model files with SHA-256:
+None of the `.pth` model weights are bundled in the repository or release ZIP. The two model families are obtained differently:
+
+- **Super-resolution weight (`RealESRGAN_x4plus.pth`, ~63.9 MiB / 67,040,989 bytes):** Used by `POST /enhance` for 4× upscaling. It is **downloaded separately** from the official `xinntao/Real-ESRGAN` release `v0.1.0` when you run `setup_models.py`.
+- **Scene-classification weights (`finetuned_model_3class.pth` and `best_model_3class.pth`):** Used by `POST /predict` (`EfficientNet-B0`, 3 classes: `bangunan`, `lanskap`, `orang`). They are **not distributed** with this release and **cannot be downloaded** by `setup_models.py`. Scene classification requires **retraining locally** before `/predict` can run.
+
+Run the cross-platform setup script to download `RealESRGAN_x4plus.pth` and check which model files are present in `backend/models/` (by file existence and size):
 
 ```bash
 python setup_models.py
 ```
 
-*(Note: Classifier checkpoints `finetuned_model_3class.pth` and `best_model_3class.pth` are downloaded/stored inside `backend/models/` or loaded directly if present; `RealESRGAN_x4plus.pth` is fetched from official `xinntao/Real-ESRGAN` release `v0.1.0`.)*
+On a clean clone, `setup_models.py` downloads `RealESRGAN_x4plus.pth` (`[OK]`) and reports both `finetuned_model_3class.pth` and `best_model_3class.pth` as missing (`[MISS] ... TIDAK DITEMUKAN`), which is expected. Without those classifier checkpoints, `GET /health` reports `"status": "degraded"` (`"classifier_loaded": false`, `"sr_loaded": true`) and `POST /predict` returns `HTTP 503`.
+
+To enable `POST /predict`, retrain the classifier yourself:
+1. Manually download the source images listed in `backend/ml/data/manifest.csv` into `backend/ml/data/classification/{train,val}/<class>/` (`bangunan`, `lanskap`, `orang`).
+2. Run `python ml/train_cnn.py` from `backend/`. It writes `backend/ml/checkpoints/best_frozen.pth` and `backend/ml/checkpoints/best_finetuned.pth`.
+3. Copy (and rename) them into `backend/models/` as `best_model_3class.pth` and `finetuned_model_3class.pth`, **or** point `MODEL_CLASSIFIER_PATH` and `MODEL_CLASSIFIER_FALLBACK_PATH` in `backend/.env` to the generated checkpoint paths.
 
 ### 4.3 Configure Environment & Run Backend Tests
 
@@ -134,14 +144,14 @@ uvicorn app.main:app --host 127.0.0.1 --port 8000
 Verify with the provided synthetic `CC0 1.0` sample images in `examples/` (with `VERIFY_ONCHAIN_PAYMENT=false` for standalone smoke test):
 
 ```bash
-# Health check
+# Health check (clean release clone: HTTP 200, status="degraded", classifier_loaded=false, sr_loaded=true)
 curl http://127.0.0.1:8000/health
 
-# Scene classification
+# Scene classification (clean release clone without retrained classifier checkpoints: HTTP 503)
 curl -X POST "http://127.0.0.1:8000/predict" \
   -F "file=@../examples/sample_synthetic_building.png"
 
-# 4x Super-Resolution
+# 4x Super-Resolution (HTTP 200, outputs 512x512 PNG using downloaded RealESRGAN_x4plus.pth)
 curl -X POST "http://127.0.0.1:8000/enhance" \
   -F "file=@../examples/sample_synthetic.png" \
   --output restored_sample.png
